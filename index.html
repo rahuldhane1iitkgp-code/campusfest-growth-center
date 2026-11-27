@@ -1,0 +1,2751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CampusFest Bengaluru — Growth Center &amp; AI Copilot</title>
+
+  <!-- Typography: Montserrat (matching Slides 1-3 monochrome purple design system) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Montserrat', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            royal: '#583FBA',
+            violetMid: '#7D6AC9',
+            fadedPurple: '#998BD5',
+            deepPurple: '#2E1A70',
+            lavenderBg: '#F6F4FF',
+            lavenderSoft: '#EDE8FE',
+            lavenderBorder: '#DCD4F4',
+            charcoal: '#1E1B2E',
+            mutedSlate: '#6D6D6D',
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Chart.js & Lucide Icons -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+
+  <style>
+    /* Global scrollbar and subtle interaction styling strictly inside the monochrome purple palette */
+    body {
+      font-family: 'Montserrat', sans-serif;
+      background-color: #FFFFFF;
+      color: #1E1B2E;
+      overflow-x: hidden;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F6F4FF;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #C9BDF2;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #7D6AC9;
+    }
+
+    /* Range slider monochrome purple styling */
+    input[type="range"].purple-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 9999px;
+      background: #EDE8FE;
+      outline: none;
+    }
+    input[type="range"].purple-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #583FBA;
+      cursor: pointer;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 1px 4px rgba(46, 26, 112, 0.3);
+    }
+    input[type="range"].purple-slider::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #583FBA;
+      cursor: pointer;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 1px 4px rgba(46, 26, 112, 0.3);
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Smooth pulse for AI thinking state */
+    @keyframes subtlePulse {
+      0%, 100% { opacity: 0.35; }
+      50% { opacity: 1; }
+    }
+    .dot-pulse span {
+      animation: subtlePulse 1.2s infinite ease-in-out;
+    }
+    .dot-pulse span:nth-child(2) { animation-delay: 0.2s; }
+    .dot-pulse span:nth-child(3) { animation-delay: 0.4s; }
+  </style>
+</head>
+<body class="bg-white text-charcoal antialiased min-h-screen flex flex-col">
+
+  <!-- ==================== FIXED TOP HEADER ==================== -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-lavenderBorder px-4 lg:px-6 py-3">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-royal text-white flex items-center justify-center shrink-0">
+          <i data-lucide="compass" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-sm sm:text-base font-extrabold text-deepPurple tracking-tight truncate">
+              CampusFest Bengaluru — Growth Center
+            </h1>
+            <span id="syncStatusPill" class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-lavenderBg text-royal border border-lavenderBorder">
+              <span class="w-1.5 h-1.5 rounded-full bg-royal"></span>
+              <span>Synced</span>
+            </span>
+          </div>
+          <p class="text-[11px] text-mutedSlate truncate">
+            RISA Growth APM • Challenge A (Attendee Growth) • Deduplicated External IST View
+          </p>
+        </div>
+      </div>
+
+      <!-- Global Controls -->
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- IST Snapshot Date Selector -->
+        <div class="flex items-center gap-1.5 bg-lavenderBg border border-lavenderBorder rounded-xl px-2.5 py-1.5">
+          <i data-lucide="calendar-clock" class="w-3.5 h-3.5 text-royal shrink-0"></i>
+          <label for="snapshotSelect" class="text-[11px] font-semibold text-deepPurple hidden md:inline">As-of (IST):</label>
+          <select id="snapshotSelect" class="bg-transparent text-xs font-bold text-deepPurple focus:outline-none cursor-pointer pr-1">
+            <option value="2025-01-31">Jan 31, 2025 — Launch Wk 2</option>
+            <option value="2025-02-15">Feb 15, 2025 — Mid-Feb</option>
+            <option value="2025-03-01">Mar 01, 2025 — Early Warning</option>
+            <option value="2025-03-14">Mar 14, 2025 — Pre-Revision</option>
+            <option value="2025-03-15">Mar 15, 2025 — Revised Plan</option>
+            <option value="2025-04-01">Apr 01, 2025 — Final Sprint</option>
+            <option value="2025-04-11">Apr 11, 2025 — Fest Eve</option>
+            <option value="2025-04-12">Apr 12, 2025 — Fest Day 1</option>
+            <option value="2025-04-13">Apr 13, 2025 — Fest Close</option>
+            <option value="2025-04-20" selected>Apr 20, 2025 — Final (Credits)</option>
+          </select>
+        </div>
+
+        <!-- Active Plan / Benchmark Badge Toggle -->
+        <button id="benchmarkToggleBtn" type="button" title="Toggle between CampusFest '25 Plan and Bengaluru Strategy Targets"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-lavenderSoft text-deepPurple border border-lavenderBorder hover:bg-royal hover:text-white transition-colors">
+          <i data-lucide="target" class="w-3.5 h-3.5"></i>
+          <span id="activePlanBadge">Revised Plan (2,200)</span>
+        </button>
+
+        <!-- Data Hygiene Audit Modal Button -->
+        <button id="openHygieneBtn" type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white text-deepPurple border border-lavenderBorder hover:bg-lavenderBg transition-colors">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5 text-royal"></i>
+          <span class="hidden sm:inline">Data Hygiene Audit</span>
+          <span class="sm:hidden">Audit</span>
+        </button>
+
+        <!-- Reset to Original 2025 Data -->
+        <button id="openResetBtn" type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white text-mutedSlate border border-lavenderBorder hover:text-deepPurple hover:bg-lavenderBg transition-colors">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+          <span class="hidden md:inline">Reset 2025 Data</span>
+        </button>
+
+        <!-- Toggle AI Copilot -->
+        <button id="toggleCopilotBtn" type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-royal text-white hover:bg-deepPurple transition-colors shadow-sm">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+          <span>AI Copilot</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs Row -->
+    <div class="mt-3 pt-2.5 border-t border-lavenderSoft flex items-center justify-between gap-2 overflow-x-auto">
+      <nav class="flex items-center gap-2" role="tablist">
+        <button type="button" data-tab="overview" class="tab-btn active-tab inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-colors bg-royal text-white">
+          <i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i>
+          <span>1. Executive Funnel &amp; Diagnostics</span>
+        </button>
+        <button type="button" data-tab="campaigns" class="tab-btn inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors bg-lavenderBg text-deepPurple border border-lavenderBorder hover:bg-lavenderSoft">
+          <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+          <span>2. Campaign Manager &amp; Simulator</span>
+        </button>
+        <button type="button" data-tab="tasks" class="tab-btn inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors bg-lavenderBg text-deepPurple border border-lavenderBorder hover:bg-lavenderSoft">
+          <i data-lucide="list-checks" class="w-3.5 h-3.5"></i>
+          <span>3. Execution &amp; Tasks</span>
+          <span id="navTaskCount" class="ml-0.5 px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-white text-royal border border-lavenderBorder">5</span>
+        </button>
+      </nav>
+
+      <!-- Live Edited Indicator -->
+      <div id="liveModifiedBadge" class="hidden items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-lavenderSoft text-deepPurple border border-lavenderBorder whitespace-nowrap">
+        <i data-lucide="pencil" class="w-3 h-3 text-royal"></i>
+        <span>Live Edits Active (Recalculated)</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN WORKSPACE + DOCKED AI COPILOT ==================== -->
+  <div class="flex-1 flex relative min-h-0">
+
+    <!-- Main Scrollable Content Area -->
+    <main id="mainWorkspace" class="flex-1 min-w-0 p-4 lg:p-6 space-y-6 transition-all duration-200">
+
+      <!-- ====================================================================== -->
+      <!-- TAB 1: EXECUTIVE FUNNEL & DIAGNOSTICS                                  -->
+      <!-- ====================================================================== -->
+      <section id="tab-overview" class="tab-panel space-y-6">
+
+        <!-- 5 KPI Cards Strip -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4">
+          <!-- KPI 1: Verified External Visitors -->
+          <div class="bg-lavenderBg border border-lavenderBorder rounded-xl p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-deepPurple">Verified Visitors</span>
+              <div class="w-7 h-7 rounded-lg bg-lavenderSoft text-royal flex items-center justify-center">
+                <i data-lucide="users" class="w-4 h-4"></i>
+              </div>
+            </div>
+            <div class="mt-2">
+              <div id="kpiVisitors" class="text-2xl lg:text-3xl font-extrabold text-fadedPurple tabular-nums leading-none">2,050</div>
+              <div id="kpiVisitorsSub" class="text-[11px] font-medium text-charcoal mt-1.5">93.2% of 2,200 Goal (-150)</div>
+            </div>
+            <div class="mt-3">
+              <div class="w-full h-1.5 rounded-full bg-lavenderSoft overflow-hidden">
+                <div id="kpiVisitorsBar" class="h-full rounded-full bg-royal transition-all duration-300" style="width: 93%"></div>
+              </div>
+              <div id="kpiVisitorsFoot" class="text-[10px] text-mutedSlate mt-1.5">External only • 125 walk-ins incl.</div>
+            </div>
+          </div>
+
+          <!-- KPI 2: Net Spend vs Budget -->
+          <div class="bg-lavenderBg border border-lavenderBorder rounded-xl p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-deepPurple">Net Spend</span>
+              <div class="w-7 h-7 rounded-lg bg-lavenderSoft text-royal flex items-center justify-center">
+                <i data-lucide="indian-rupee" class="w-4 h-4"></i>
+              </div>
+            </div>
+            <div class="mt-2">
+              <div id="kpiSpend" class="text-2xl lg:text-3xl font-extrabold text-fadedPurple tabular-nums leading-none">₹2.74L</div>
+              <div id="kpiSpendSub" class="text-[11px] font-medium text-charcoal mt-1.5">91.3% of ₹3.00L Budget</div>
+            </div>
+            <div class="mt-3">
+              <div class="w-full h-1.5 rounded-full bg-lavenderSoft overflow-hidden">
+                <div id="kpiSpendBar" class="h-full rounded-full bg-violetMid transition-all duration-300" style="width: 91%"></div>
+              </div>
+              <div id="kpiSpendFoot" class="text-[10px] text-mutedSlate mt-1.5">Incl. -₹6.5K vendor credits</div>
+            </div>
+          </div>
+
+          <!-- KPI 3: Confirmed Regs & Cancel Rate -->
+          <div class="bg-lavenderBg border border-lavenderBorder rounded-xl p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-deepPurple">Confirmed Passes</span>
+              <div class="w-7 h-7 rounded-lg bg-lavenderSoft text-royal flex items-center justify-center">
+                <i data-lucide="ticket-check" class="w-4 h-4"></i>
+              </div>
+            </div>
+            <div class="mt-2">
+              <div id="kpiConfirmed" class="text-2xl lg:text-3xl font-extrabold text-fadedPurple tabular-nums leading-none">2,500</div>
+              <div id="kpiConfirmedSub" class="text-[11px] font-medium text-charcoal mt-1.5">89.3% of 2,800 Regs</div>
+            </div>
+            <div class="mt-3 flex items-center justify-between text-[10px] text-mutedSlate pt-1.5 border-t border-lavenderBorder/60">
+              <span id="kpiCancelBadge" class="font-semibold text-deepPurple">Cancel: 6.5% (183)</span>
+              <span id="kpiWaitlistBadge">Waitlist: 88</span>
+            </div>
+          </div>
+
+          <!-- KPI 4: Blended CAC / Visitor -->
+          <div class="bg-lavenderBg border border-lavenderBorder rounded-xl p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-2">
+              <span id="kpiCacLabel" class="text-[11px] font-bold uppercase tracking-wider text-deepPurple">Blended CAC</span>
+              <div class="w-7 h-7 rounded-lg bg-lavenderSoft text-royal flex items-center justify-center">
+                <i data-lucide="wallet" class="w-4 h-4"></i>
+              </div>
+            </div>
+            <div class="mt-2">
+              <div id="kpiCac" class="text-2xl lg:text-3xl font-extrabold text-fadedPurple tabular-nums leading-none">₹133.7</div>
+              <div id="kpiCacSub" class="text-[11px] font-medium text-charcoal mt-1.5">Campaign CAC: ₹142.3</div>
+            </div>
+            <div class="mt-3 pt-1.5 border-t border-lavenderBorder/60 text-[10px] text-mutedSlate">
+              <span id="kpiCacFoot">Bengaluru Base target: ₹93.8</span>
+            </div>
+          </div>
+
+          <!-- KPI 5: North Star Metric -->
+          <div class="bg-lavenderSoft border border-lavenderBorder rounded-xl p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-royal">North Star Metric</span>
+              <div class="w-7 h-7 rounded-lg bg-royal text-white flex items-center justify-center">
+                <i data-lucide="award" class="w-4 h-4"></i>
+              </div>
+            </div>
+            <div class="mt-2">
+              <div id="kpiNsm" class="text-2xl lg:text-3xl font-extrabold text-deepPurple tabular-nums leading-none">7.48</div>
+              <div class="text-[11px] font-semibold text-deepPurple mt-1.5">Verified Visitors / ₹1K Spend</div>
+            </div>
+            <div class="mt-3 pt-1.5 border-t border-lavenderBorder text-[10px] text-mutedSlate">
+              <span id="kpiNsmFoot">Target: 10.7 Base • 13.3 Stretch</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pre-Fest Pace & Projection Banner (auto-shown on dates before Apr 12) -->
+        <div id="preFestBanner" class="hidden bg-lavenderSoft border border-lavenderBorder rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-royal text-white flex items-center justify-center shrink-0">
+              <i data-lucide="radar" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <p class="text-xs font-bold text-deepPurple" id="preFestTitle">Pre-Festival Snapshot — Leading-Indicator Projection Active</p>
+              <p class="text-[11px] text-charcoal" id="preFestDetail"></p>
+            </div>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wide bg-white text-royal border border-lavenderBorder">
+            Observed Data ≠ Projection
+          </span>
+        </div>
+
+        <!-- Charts Row: End-to-End Funnel + Diagnostic Scatter -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- Left: End-to-End Conversion Funnel -->
+          <div class="lg:col-span-6 bg-white border border-lavenderBorder rounded-xl p-5 flex flex-col">
+            <div class="flex items-start justify-between gap-2 mb-4">
+              <div>
+                <h2 class="text-xs font-extrabold uppercase tracking-wider text-deepPurple flex items-center gap-2">
+                  <i data-lucide="filter" class="w-4 h-4 text-royal"></i>
+                  <span>End-to-End Attendee Funnel (External Only)</span>
+                </h2>
+                <p class="text-[11px] text-mutedSlate mt-0.5">Click-to-check-in drop-off progression &amp; stage conversion rates</p>
+              </div>
+              <span id="funnelEndToEndBadge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-lavenderBg text-royal border border-lavenderBorder tabular-nums">
+                ID→Vis: 56.6%
+              </span>
+            </div>
+
+            <!-- Funnel Mini Stage Pills -->
+            <div id="funnelStageStrip" class="grid grid-cols-5 gap-1.5 mb-4">
+              <!-- Populated dynamically -->
+            </div>
+
+            <!-- Chart.js Horizontal Bar Funnel -->
+            <div class="relative h-56 w-full flex-1">
+              <canvas id="funnelChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Right: Diagnostic Scatter Chart with Toggle -->
+          <div class="lg:col-span-6 bg-white border border-lavenderBorder rounded-xl p-5 flex flex-col">
+            <div class="flex flex-wrap items-start justify-between gap-2 mb-4">
+              <div>
+                <h2 class="text-xs font-extrabold uppercase tracking-wider text-deepPurple flex items-center gap-2">
+                  <i data-lucide="scatter-chart" class="w-4 h-4 text-royal"></i>
+                  <span id="scatterChartTitle">Leading Signal: Brochure DL % vs. Show-Up %</span>
+                </h2>
+                <p id="scatterChartSub" class="text-[11px] text-mutedSlate mt-0.5">
+                  Shaded Stop Zone (&lt;42% Brochure DL) predicts show-up collapse 6 weeks early (r = 0.95)
+                </p>
+              </div>
+              <div class="inline-flex rounded-xl bg-lavenderBg p-0.5 border border-lavenderBorder">
+                <button type="button" id="scatterModeBrochure" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-royal text-white transition-colors">
+                  Brochure Signal
+                </button>
+                <button type="button" id="scatterModeCac" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-deepPurple hover:bg-lavenderSoft transition-colors">
+                  CAC vs Show-Up
+                </button>
+              </div>
+            </div>
+
+            <div class="relative h-64 w-full flex-1">
+              <canvas id="diagnosticScatterChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Campaign Performance & Live Threshold Decision Table -->
+        <div class="bg-white border border-lavenderBorder rounded-xl p-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="text-xs font-extrabold uppercase tracking-wider text-deepPurple flex items-center gap-2">
+                <i data-lucide="activity" class="w-4 h-4 text-royal"></i>
+                <span>Campaign Diagnostics &amp; Live Threshold Decision Engine</span>
+              </h2>
+              <p class="text-[11px] text-mutedSlate mt-0.5">
+                Live rules: <strong class="text-deepPurple">STOP</strong> if Cost/Conf &gt;₹140, Cancel &gt;7.5%, or Brochure DL &lt;42% • <strong class="text-royal">SCALE</strong> if Cost/Conf &lt;₹95 &amp; Brochure DL ≥55% • else <strong class="text-violetMid">CHANGE</strong>
+              </p>
+            </div>
+            <button type="button" id="quickDiagnoseAllBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-lavenderSoft text-deepPurple border border-lavenderBorder hover:bg-royal hover:text-white transition-colors">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+              <span>Run Full AI Diagnosis</span>
+            </button>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-lavenderBorder text-[10px] font-extrabold uppercase tracking-wider text-deepPurple bg-lavenderBg/70">
+                  <th class="py-2.5 px-3 rounded-l-lg">Campaign</th>
+                  <th class="py-2.5 px-2.5">Owner</th>
+                  <th class="py-2.5 px-2.5 text-right">Net Spend</th>
+                  <th class="py-2.5 px-2.5 text-right">Leads</th>
+                  <th class="py-2.5 px-2.5 text-right">Regs</th>
+                  <th class="py-2.5 px-2.5 text-right">Conf.</th>
+                  <th class="py-2.5 px-2.5 text-right">Cancel %</th>
+                  <th class="py-2.5 px-2.5 text-right">Brochure %</th>
+                  <th class="py-2.5 px-2.5 text-right">Visitors</th>
+                  <th class="py-2.5 px-2.5 text-right">Show-Up %</th>
+                  <th class="py-2.5 px-2.5 text-right">CAC / Vis</th>
+                  <th class="py-2.5 px-2.5 text-center">Decision</th>
+                  <th class="py-2.5 px-2.5 text-right rounded-r-lg">Copilot</th>
+                </tr>
+              </thead>
+              <tbody id="diagnosticsTableBody" class="divide-y divide-lavenderSoft text-xs">
+                <!-- Dynamically rendered -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Owner Performance Summary Cards -->
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-xs font-extrabold uppercase tracking-wider text-deepPurple flex items-center gap-2">
+              <i data-lucide="user-check" class="w-4 h-4 text-royal"></i>
+              <span>Owner Accountability Rollup (Live Calculated)</span>
+            </h2>
+            <span class="text-[11px] text-mutedSlate">Excludes unassigned walk-ins (125 visitors, ₹0 spend)</span>
+          </div>
+          <div id="ownerCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <!-- Dynamically rendered -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================== -->
+      <!-- TAB 2: CAMPAIGN MANAGER & WHAT-IF SIMULATOR                            -->
+      <!-- ====================================================================== -->
+      <section id="tab-campaigns" class="tab-panel hidden space-y-6">
+
+        <!-- Editable Campaign Data Table -->
+        <div class="bg-white border border-lavenderBorder rounded-xl p-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="text-xs font-extrabold uppercase tracking-wider text-deepPurple flex items-center gap-2">
+                <i data-lucide="database" class="w-4 h-4 text-royal"></i>
+                <span>Live Campaign Ledger (Editable — Persists &amp; Updates All Analytics + AI)</span>
+              </h2>
+              <p class="text-[11px] text-mutedSlate mt-0.5">
+                Edit any campaign's spend, funnel numbers, owner, or status for the selected snapshot date (<span id="editSnapshotLabel" class="font-bold text-deepPurple">2025-04-20</span>). Changes immediately recalculate Tab 1 &amp; AI Copilot answers.
+              </p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" id="openAddCampaignBtn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-royal text-white hover:bg-deepPurple transition-colors">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                <span>Add New Campaign</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-lavenderBorder text-[10px] font-extrabold uppercase tracking-wider text-deepPurple bg-lavenderBg/70">
+                  <th class="py-2.5 px-2.5 rounded-l-lg">ID &amp; Campaign</th>
+                  <th class="py-2.5 px-2">Owner</th>
+                  <th class="py-2.5 px-2">Status</th>
+                  <th class="py-2.5 px-2 text-right">Spend (₹)</th>
+                  <th class="py-2.5 px-2 text-right">Leads</th>
+                  <th class="py-2.5 px-2 text-right">Regs</th>
+                  <th class="py-2.5 px-2 text-right">Conf.</th>
+                  <th class="py-2.5 px-2 text-right">Cancel</th>
+                  <th class="py-2.5 px-2 text-right">Brochure</th>
+                  <th class="py-2.5 px-2 text-right">Visitors</th>
+                  <th class="py-2.5 px-2.5 text-right rounded-r-lg">Save</th>
+                </tr>
+              </thead>
+              <tbody id="editableCampaignBody" class="divide-y divide-lavenderSoft text-xs">
+                <!-- Dynamically rendered -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Interactive ₹3.0L Budget Reallocation Simulator -->
+        <div class="bg-lavenderBg border border-lavenderBorder rounded-xl p-5">
+          <div class="flex flex-wrap items-start justify-between gap-3 mb-5">
+            <div>
+              <h2 class="text-xs font-extrabold uppercase tracking-wider text-deepPurple flex items-center gap-2">
+                <i data-lucide="sliders" class="w-4 h-4 text-royal"></i>
+                <span>Interactive ₹3.0L Bengaluru Budget Reallocation Simulator</span>
+              </h2>
+              <p class="text-[11px] text-mutedSlate mt-0.5">
+                Model reallocating spend across channels using empirically verified 2025 unit economics + optional Bet #2 WhatsApp/QR show-up lift.
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="simPresetOptimalBtn" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-royal text-white hover:bg-deepPurple transition-colors">
+                Bengaluru Optimal Preset
+              </button>
+              <button type="button" id="simPreset2025Btn" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white text-deepPurple border border-lavenderBorder hover:bg-lavenderSoft transition-colors">
+                2025 Actual Mix
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- Left: Sliders -->
+            <div class="lg:col-span-7 bg-white border border-lavenderBorder rounded-xl p-4 space-y-3.5">
+              <div id="simulatorSliders" class="space-y-3">
+                <!-- Populated dynamically -->
+              </div>
+
+              <!-- Operational Leverage Toggles -->
+              <div class="pt-3 border-t border-lavenderSoft grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-lavenderBg border border-lavenderBorder cursor-pointer">
+                  <input type="checkbox" id="simGateFixToggle" checked class="mt-0.5 accent-[#583FBA] w-4 h-4 rounded" />
+                  <div>
+                    <span class="block text-xs font-bold text-deepPurple">Bet #2: WhatsApp &amp; QR Gate Ops</span>
+                    <span class="block text-[10px] text-mutedSlate">+6pp show-up lift + plugs 60 gate leaks (₹25K ops)</span>
+                  </div>
+                </label>
+                <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-lavenderBg border border-lavenderBorder cursor-pointer">
+                  <input type="checkbox" id="simSquadViralToggle" checked class="mt-0.5 accent-[#583FBA] w-4 h-4 rounded" />
+                  <div>
+                    <span class="block text-xs font-bold text-deepPurple">Bet #3: Squad-of-4 Viral Loop</span>
+                    <span class="block text-[10px] text-mutedSlate">K-factor 0.30 organic multiplier on club/referral leads</span>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <!-- Right: Projected Outcomes Summary -->
+            <div class="lg:col-span-5 bg-white border border-lavenderBorder rounded-xl p-5 flex flex-col justify-between space-y-4">
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-royal">Simulated Outcome</span>
+                  <span id="simBudgetCapPill" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-lavenderSoft text-deepPurple border border-lavenderBorder tabular-nums">
+                    ₹3,00,000 / ₹3.0L
+                  </span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3 mb-4">
+                  <div class="bg-lavenderBg border border-lavenderBorder rounded-xl p-3">
+                    <span class="text-[10px] font-bold uppercase text-mutedSlate">Projected Visitors</span>
+                    <div id="simProjVisitors" class="text-2xl font-extrabold text-fadedPurple tabular-nums mt-1">3,480</div>
+                    <span id="simVs2025Delta" class="text-[11px] font-semibold text-royal">+1,430 vs 2025</span>
+                  </div>
+                  <div class="bg-lavenderBg border border-lavenderBorder rounded-xl p-3">
+                    <span class="text-[10px] font-bold uppercase text-mutedSlate">Projected CAC</span>
+                    <div id="simProjCac" class="text-2xl font-extrabold text-fadedPurple tabular-nums mt-1">₹86.2</div>
+                    <span id="simProjNsm" class="text-[11px] font-semibold text-deepPurple">11.6 vis / ₹1K</span>
+                  </div>
+                </div>
+
+                <!-- Target Progress Bars -->
+                <div class="space-y-2.5">
+                  <div>
+                    <div class="flex justify-between text-[11px] font-semibold text-deepPurple mb-1">
+                      <span>Base Target (3,200)</span>
+                      <span id="simBasePct" class="tabular-nums">109%</span>
+                    </div>
+                    <div class="w-full h-2 rounded-full bg-lavenderSoft overflow-hidden">
+                      <div id="simBaseBar" class="h-full rounded-full bg-royal transition-all duration-200" style="width: 100%"></div>
+                    </div>
+                  </div>
+                  <div>
+                    <div class="flex justify-between text-[11px] font-semibold text-deepPurple mb-1">
+                      <span>Stretch Target (4,000)</span>
+                      <span id="simStretchPct" class="tabular-nums">87%</span>
+                    </div>
+                    <div class="w-full h-2 rounded-full bg-lavenderSoft overflow-hidden">
+                      <div id="simStretchBar" class="h-full rounded-full bg-violetMid transition-all duration-200" style="width: 87%"></div>
+                    </div>
+                  </div>
+                  <div>
+                    <div class="flex justify-between text-[11px] font-semibold text-mutedSlate mb-1">
+                      <span>2-Day Venue Cap (4,500)</span>
+                      <span id="simCapPct" class="tabular-nums">77%</span>
+                    </div>
+                    <div class="w-full h-1.5 rounded-full bg-lavenderSoft overflow-hidden">
+                      <div id="simCapBar" class="h-full rounded-full bg-fadedPurple transition-all duration-200" style="width: 77%"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="pt-3 border-t border-lavenderSoft flex flex-col gap-2">
+                <button type="button" id="applySimAsTasksBtn" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-royal text-white hover:bg-deepPurple transition-colors">
+                  <i data-lucide="list-plus" class="w-4 h-4"></i>
+                  <span>Convert Reallocation Plan into Tasks</span>
+                </button>
+                <p class="text-[10px] text-mutedSlate text-center">
+                  Projection model explicitly separates empirical 2025 channel CAC from simulated lift assumptions.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================== -->
+      <!-- TAB 3: EXECUTION & TASK COMMAND BOARD                                  -->
+      <!-- ====================================================================== -->
+      <section id="tab-tasks" class="tab-panel hidden space-y-5">
+
+        <!-- Task Summary KPIs -->
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+          <div class="bg-lavenderBg border border-lavenderBorder rounded-xl p-3.5">
+            <span class="text-[10px] font-bold uppercase text-deepPurple">Total Tasks</span>
+            <div id="taskKpiTotal" class="text-2xl font-extrabold text-fadedPurple tabular-nums mt-1">5</div>
+          </div>
+          <div class="bg-lavenderBg border border-lavenderBorder rounded-xl p-3.5">
+            <span class="text-[10px] font-bold uppercase text-deepPurple">Backlog</span>
+            <div id="taskKpiBacklog" class="text-2xl font-extrabold text-fadedPurple tabular-nums mt-1">2</div>
+          </div>
+          <div class="bg-lavenderBg border border-lavenderBorder rounded-xl p-3.5">
+            <span class="text-[10px] font-bold uppercase text-deepPurple">In Progress</span>
+            <div id="taskKpiProgress" class="text-2xl font-extrabold text-fadedPurple tabular-nums mt-1">2</div>
+          </div>
+          <div class="bg-lavenderBg border border-lavenderBorder rounded-xl p-3.5">
+            <span class="text-[10px] font-bold uppercase text-deepPurple">Completed</span>
+            <div id="taskKpiDone" class="text-2xl font-extrabold text-fadedPurple tabular-nums mt-1">1</div>
+          </div>
+          <div class="bg-lavenderSoft border border-lavenderBorder rounded-xl p-3.5 col-span-2 sm:col-span-1">
+            <span class="text-[10px] font-bold uppercase text-royal">AI-Generated</span>
+            <div id="taskKpiAi" class="text-2xl font-extrabold text-deepPurple tabular-nums mt-1">1</div>
+          </div>
+        </div>
+
+        <!-- Task Filter Bar + Add Task Button -->
+        <div class="bg-white border border-lavenderBorder rounded-xl p-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div class="flex flex-wrap items-center gap-1.5" id="taskFilterGroup">
+              <button type="button" data-filter="All" class="task-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-royal text-white">All</button>
+              <button type="button" data-filter="Backlog" class="task-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-lavenderBg text-deepPurple border border-lavenderBorder">Backlog</button>
+              <button type="button" data-filter="In Progress" class="task-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-lavenderBg text-deepPurple border border-lavenderBorder">In Progress</button>
+              <button type="button" data-filter="Done" class="task-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-lavenderBg text-deepPurple border border-lavenderBorder">Done</button>
+              <button type="button" data-filter="AI Copilot" class="task-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-lavenderBg text-deepPurple border border-lavenderBorder">AI Copilot Only</button>
+            </div>
+            <button type="button" id="openNewTaskBtn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-royal text-white hover:bg-deepPurple transition-colors">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              <span>New Action Item</span>
+            </button>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-lavenderBorder text-[10px] font-extrabold uppercase tracking-wider text-deepPurple bg-lavenderBg/70">
+                  <th class="py-2.5 px-3 rounded-l-lg">Action Item</th>
+                  <th class="py-2.5 px-2.5">Campaign</th>
+                  <th class="py-2.5 px-2.5">Owner</th>
+                  <th class="py-2.5 px-2.5">Deadline</th>
+                  <th class="py-2.5 px-2.5 text-center">Priority</th>
+                  <th class="py-2.5 px-2.5">Expected Impact</th>
+                  <th class="py-2.5 px-2.5">Source</th>
+                  <th class="py-2.5 px-2.5">Status</th>
+                  <th class="py-2.5 px-2.5 text-right rounded-r-lg">Del</th>
+                </tr>
+              </thead>
+              <tbody id="taskTableBody" class="divide-y divide-lavenderSoft text-xs">
+                <!-- Dynamically rendered -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== DOCKED RIGHT-HAND AI GROWTH ANALYST COPILOT ==================== -->
+    <aside id="copilotPanel" class="fixed lg:sticky top-[106px] lg:top-[106px] right-0 z-40 h-[calc(100vh-106px)] w-full sm:w-[400px] lg:w-[395px] shrink-0 bg-white border-l border-lavenderBorder flex flex-col shadow-xl lg:shadow-none transition-transform duration-200 translate-x-0">
+      <!-- Copilot Header -->
+      <div class="px-4 py-3 bg-lavenderBg border-b border-lavenderBorder flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-xl bg-royal text-white flex items-center justify-center shrink-0">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+          </div>
+          <div class="min-w-0">
+            <h2 class="text-xs font-extrabold text-deepPurple truncate">AI Growth Analyst &amp; Copilot</h2>
+            <p id="copilotContextStrip" class="text-[10px] text-mutedSlate truncate">
+              Live Sync: Apr 20 IST • 8 rows • 5 tasks
+            </p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1">
+          <button id="clearChatBtn" type="button" title="Reset conversation" class="p-1.5 rounded-lg text-mutedSlate hover:text-deepPurple hover:bg-lavenderSoft transition-colors">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+          </button>
+          <button id="closeCopilotBtn" type="button" title="Collapse AI Copilot" class="p-1.5 rounded-lg text-mutedSlate hover:text-deepPurple hover:bg-lavenderSoft transition-colors">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Chat Message Stream -->
+      <div id="chatMessages" class="flex-1 overflow-y-auto p-4 space-y-3.5 bg-white">
+        <!-- Populated on init -->
+      </div>
+
+      <!-- Quick Test Prompt Chips -->
+      <div class="px-3.5 py-2.5 bg-lavenderBg/60 border-t border-lavenderBorder">
+        <div class="text-[10px] font-bold uppercase tracking-wider text-mutedSlate mb-1.5">Test Grounded Prompts</div>
+        <div class="flex flex-wrap gap-1.5" id="promptChipsContainer">
+          <button type="button" data-prompt="Diagnose bottlenecks in the current snapshot and propose an action I can confirm." class="prompt-chip px-2.5 py-1 rounded-full text-[10px] font-semibold bg-white text-deepPurple border border-lavenderBorder hover:bg-royal hover:text-white transition-colors">
+            Diagnose bottlenecks &amp; propose action
+          </button>
+          <button type="button" data-prompt="Compare net spend as of Apr 13 vs Apr 20 and explain the exact difference." class="prompt-chip px-2.5 py-1 rounded-full text-[10px] font-semibold bg-white text-deepPurple border border-lavenderBorder hover:bg-royal hover:text-white transition-colors">
+            Compare Apr 13 vs Apr 20 spend
+          </button>
+          <button type="button" data-prompt="Rank campaign owners by live CAC and show-up rate right now." class="prompt-chip px-2.5 py-1 rounded-full text-[10px] font-semibold bg-white text-deepPurple border border-lavenderBorder hover:bg-royal hover:text-white transition-colors">
+            Rank owners by live CAC &amp; show-up
+          </button>
+          <button type="button" data-prompt="What is our ticket revenue, female attendee percentage, and total unique reach summed across all days?" class="prompt-chip px-2.5 py-1 rounded-full text-[10px] font-semibold bg-white text-deepPurple border border-lavenderBorder hover:bg-royal hover:text-white transition-colors">
+            What's our ticket revenue &amp; female %?
+          </button>
+          <button type="button" data-prompt="Audit data hygiene traps, duplicate rows removed, and the 60 gate leaks." class="prompt-chip px-2.5 py-1 rounded-full text-[10px] font-semibold bg-white text-deepPurple border border-lavenderBorder hover:bg-royal hover:text-white transition-colors">
+            Audit data hygiene &amp; gate leaks
+          </button>
+        </div>
+      </div>
+
+      <!-- Chat Input Form -->
+      <form id="chatForm" class="p-3 bg-white border-t border-lavenderBorder flex items-end gap-2">
+        <textarea id="chatInput" rows="1" placeholder="Ask about live metrics, edits, or actions..."
+          class="flex-1 resize-none rounded-xl border border-lavenderBorder bg-lavenderBg/50 px-3 py-2 text-xs text-charcoal placeholder-mutedSlate focus:outline-none focus:border-royal max-h-24"></textarea>
+        <button id="chatSendBtn" type="submit"
+          class="px-3.5 py-2 rounded-xl bg-royal text-white hover:bg-deepPurple transition-colors shrink-0 inline-flex items-center justify-center">
+          <i data-lucide="send" class="w-4 h-4"></i>
+        </button>
+      </form>
+    </aside>
+  </div>
+
+  <!-- ==================== MODALS (NO BROWSER ALERT/CONFIRM) ==================== -->
+
+  <!-- 1. Data Hygiene Audit Modal -->
+  <div id="hygieneModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-deepPurple/40 backdrop-blur-xs p-4">
+    <div class="bg-white border border-lavenderBorder rounded-2xl max-w-3xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 bg-lavenderBg border-b border-lavenderBorder flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-royal text-white flex items-center justify-center">
+            <i data-lucide="shield-check" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-extrabold text-deepPurple">CampusFest 2025 — Forensic Data Hygiene Audit</h3>
+            <p class="text-[11px] text-mutedSlate">Verified rules enforced across Dashboard Metrics &amp; AI Copilot</p>
+          </div>
+        </div>
+        <button type="button" data-close-modal="hygieneModal" class="p-1.5 rounded-lg text-mutedSlate hover:text-deepPurple hover:bg-lavenderSoft">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-4 text-xs text-charcoal">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+          <div class="bg-lavenderBg border border-lavenderBorder rounded-xl p-3.5">
+            <h4 class="font-extrabold text-deepPurple mb-1.5 flex items-center gap-1.5">
+              <i data-lucide="copy-x" class="w-3.5 h-3.5 text-royal"></i> 1. 26 Import-Retry Duplicates Removed
+            </h4>
+            <p class="leading-relaxed">Deduplicated strictly on stable IDs before aggregation: <strong>2</strong> in Daily Marketing (<code>AD-C01-0228</code>, <code>AD-C03-0213</code>; ₹0 spend impact), <strong>4</strong> in Registration History, and <strong>20</strong> in Check-ins.</p>
+          </div>
+          <div class="bg-lavenderBg border border-lavenderBorder rounded-xl p-3.5">
+            <h4 class="font-extrabold text-deepPurple mb-1.5 flex items-center gap-1.5">
+              <i data-lucide="user-x" class="w-3.5 h-3.5 text-royal"></i> 2. 60 Non-External Records Excluded
+            </h4>
+            <p class="leading-relaxed">Filtered strictly to <code>person_type == 'external'</code>, removing <strong>40 internal</strong>, <strong>10 staff</strong>, and <strong>10 test</strong> records (People: 3,685 → <strong>3,625</strong>; Regs: 2,840 → <strong>2,800</strong>; Visitors: 2,090 → <strong>2,050</strong>).</p>
+          </div>
+          <div class="bg-lavenderBg border border-lavenderBorder rounded-xl p-3.5">
+            <h4 class="font-extrabold text-deepPurple mb-1.5 flex items-center gap-1.5">
+              <i data-lucide="scan-line" class="w-3.5 h-3.5 text-royal"></i> 3. Multi-Scan &amp; Gate Verification Audit
+            </h4>
+            <p class="leading-relaxed">3,390 raw scans → 3,370 clean → 3,250 verified external admissions → <strong>2,050 unique verified visitors</strong> (725 both days, 705 Day 1 only, 620 Day 2 only; 1,810 scanner-only, 165 manual-only, 75 both). <strong>60 confirmed C01 visitors lost at gate</strong> (30 denied-only + 30 pending-unverified).</p>
+          </div>
+          <div class="bg-lavenderBg border border-lavenderBorder rounded-xl p-3.5">
+            <h4 class="font-extrabold text-deepPurple mb-1.5 flex items-center gap-1.5">
+              <i data-lucide="receipt" class="w-3.5 h-3.5 text-royal"></i> 4. Vendor Credits &amp; IST EOD Cutoffs
+            </h4>
+            <p class="leading-relaxed">Gross debits <strong>₹2,80,500</strong> minus <strong>₹6,500</strong> across 4 vendor credits: Apr 10 (-₹1,000 C01, -₹3,000 C02) + post-event Apr 16 (-₹2,000 C03) &amp; Apr 18 (-₹500 C05). Net spend as of <strong>Apr 13 = ₹2,76,500</strong>; final <strong>Apr 20 = ₹2,74,000</strong>.</p>
+          </div>
+          <div class="bg-lavenderBg border border-lavenderBorder rounded-xl p-3.5">
+            <h4 class="font-extrabold text-deepPurple mb-1.5 flex items-center gap-1.5">
+              <i data-lucide="trending-up" class="w-3.5 h-3.5 text-royal"></i> 5. Behavioral Leading Indicators
+            </h4>
+            <p class="leading-relaxed">Brochure downloaders show up at <strong>82.4% vs 70.6%</strong> (+11.7pp, Pearson <strong>r = 0.952</strong>); question submitters at <strong>85.7%</strong>. Median Lead→Reg lag: <strong>7.0 days</strong>; Reg→Cancel lag: <strong>2.2 days</strong>. Nurture clickers converted at <strong>57.0%</strong> vs 47.1% non-clickers (10.1% opt-out). 275 form abandoners identified.</p>
+          </div>
+          <div class="bg-lavenderSoft border border-lavenderBorder rounded-xl p-3.5">
+            <h4 class="font-extrabold text-deepPurple mb-1.5 flex items-center gap-1.5">
+              <i data-lucide="alert-circle" class="w-3.5 h-3.5 text-royal"></i> 6. Explicit "Cannot Answer" Boundaries
+            </h4>
+            <p class="leading-relaxed">Dataset contains <strong>no ticket prices/revenue</strong>, <strong>no attendee demographics</strong> (age, gender, college name, city), and <strong>no tax</strong> on spend. Daily <code>reported_reach</code> cannot be summed as unique people, and observational email/brochure correlations do not prove causality.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Add New Campaign Modal -->
+  <div id="addCampaignModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-deepPurple/40 backdrop-blur-xs p-4">
+    <div class="bg-white border border-lavenderBorder rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden">
+      <div class="px-5 py-3.5 bg-lavenderBg border-b border-lavenderBorder flex items-center justify-between">
+        <h3 class="text-sm font-extrabold text-deepPurple">Add New Growth Campaign</h3>
+        <button type="button" data-close-modal="addCampaignModal" class="p-1 rounded-lg text-mutedSlate hover:text-deepPurple">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="addCampaignForm" class="p-5 space-y-3 text-xs">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-deepPurple mb-1">Campaign ID</label>
+            <input name="id" required placeholder="e.g. C08" class="w-full rounded-xl border border-lavenderBorder px-3 py-2 focus:outline-none focus:border-royal" />
+          </div>
+          <div>
+            <label class="block font-bold text-deepPurple mb-1">Owner</label>
+            <select name="owner" class="w-full rounded-xl border border-lavenderBorder px-3 py-2 bg-white focus:outline-none focus:border-royal">
+              <option>Meera Iyer</option>
+              <option>Dev Malhotra</option>
+              <option>Arjun Verma</option>
+              <option>Nisha Rao</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold text-deepPurple mb-1">Campaign Name</label>
+          <input name="name" required placeholder="e.g. Squad-of-4 WhatsApp Loop" class="w-full rounded-xl border border-lavenderBorder px-3 py-2 focus:outline-none focus:border-royal" />
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block font-bold text-deepPurple mb-1">Spend (₹)</label>
+            <input name="spend" type="number" min="0" value="25000" required class="w-full rounded-xl border border-lavenderBorder px-3 py-2 tabular-nums" />
+          </div>
+          <div>
+            <label class="block font-bold text-deepPurple mb-1">Leads</label>
+            <input name="identified" type="number" min="0" value="420" required class="w-full rounded-xl border border-lavenderBorder px-3 py-2 tabular-nums" />
+          </div>
+          <div>
+            <label class="block font-bold text-deepPurple mb-1">Registrations</label>
+            <input name="registrations" type="number" min="0" value="360" required class="w-full rounded-xl border border-lavenderBorder px-3 py-2 tabular-nums" />
+          </div>
+        </div>
+        <div class="grid grid-cols-4 gap-2.5">
+          <div>
+            <label class="block font-bold text-deepPurple mb-1">Confirmed</label>
+            <input name="confirmed" type="number" min="0" value="330" required class="w-full rounded-xl border border-lavenderBorder px-2.5 py-2 tabular-nums" />
+          </div>
+          <div>
+            <label class="block font-bold text-deepPurple mb-1">Cancelled</label>
+            <input name="cancelled" type="number" min="0" value="14" required class="w-full rounded-xl border border-lavenderBorder px-2.5 py-2 tabular-nums" />
+          </div>
+          <div>
+            <label class="block font-bold text-deepPurple mb-1">Brochure DL</label>
+            <input name="brochure" type="number" min="0" value="290" required class="w-full rounded-xl border border-lavenderBorder px-2.5 py-2 tabular-nums" />
+          </div>
+          <div>
+            <label class="block font-bold text-deepPurple mb-1">Visitors</label>
+            <input name="visitors" type="number" min="0" value="295" required class="w-full rounded-xl border border-lavenderBorder px-2.5 py-2 tabular-nums" />
+          </div>
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" data-close-modal="addCampaignModal" class="px-4 py-2 rounded-xl font-semibold border border-lavenderBorder text-mutedSlate hover:bg-lavenderBg">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl font-bold bg-royal text-white hover:bg-deepPurple">Add Campaign</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3. New Task Modal -->
+  <div id="newTaskModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-deepPurple/40 backdrop-blur-xs p-4">
+    <div class="bg-white border border-lavenderBorder rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden">
+      <div class="px-5 py-3.5 bg-lavenderBg border-b border-lavenderBorder flex items-center justify-between">
+        <h3 class="text-sm font-extrabold text-deepPurple">Create Execution Action Item</h3>
+        <button type="button" data-close-modal="newTaskModal" class="p-1 rounded-lg text-mutedSlate hover:text-deepPurple">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="newTaskForm" class="p-5 space-y-3 text-xs">
+        <div>
+          <label class="block font-bold text-deepPurple mb-1">Task Description</label>
+          <input name="title" required placeholder="e.g. Pause Cold Paid Social & shift ₹20K to top 5 BLR clubs" class="w-full rounded-xl border border-lavenderBorder px-3 py-2 focus:outline-none focus:border-royal" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-deepPurple mb-1">Linked Campaign</label>
+            <select name="campaignId" id="taskCampaignSelect" class="w-full rounded-xl border border-lavenderBorder px-3 py-2 bg-white"></select>
+          </div>
+          <div>
+            <label class="block font-bold text-deepPurple mb-1">Owner</label>
+            <select name="owner" class="w-full rounded-xl border border-lavenderBorder px-3 py-2 bg-white">
+              <option>Meera Iyer</option>
+              <option>Dev Malhotra</option>
+              <option>Arjun Verma</option>
+              <option>Nisha Rao</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block font-bold text-deepPurple mb-1">Deadline</label>
+            <input name="deadline" type="date" value="2025-04-05" required class="w-full rounded-xl border border-lavenderBorder px-3 py-2" />
+          </div>
+          <div>
+            <label class="block font-bold text-deepPurple mb-1">Priority</label>
+            <select name="priority" class="w-full rounded-xl border border-lavenderBorder px-3 py-2 bg-white">
+              <option value="P0">P0 — Critical</option>
+              <option value="P1" selected>P1 — High</option>
+              <option value="P2">P2 — Normal</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-deepPurple mb-1">Status</label>
+            <select name="status" class="w-full rounded-xl border border-lavenderBorder px-3 py-2 bg-white">
+              <option value="Backlog">Backlog</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Done">Done</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold text-deepPurple mb-1">Expected Impact</label>
+          <input name="impact" required placeholder="e.g. +180 verified visitors; -₹28 blended CAC" class="w-full rounded-xl border border-lavenderBorder px-3 py-2" />
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" data-close-modal="newTaskModal" class="px-4 py-2 rounded-xl font-semibold border border-lavenderBorder text-mutedSlate hover:bg-lavenderBg">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl font-bold bg-royal text-white hover:bg-deepPurple">Create Task</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 4. Reset Confirmation Modal -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-deepPurple/40 backdrop-blur-xs p-4">
+    <div class="bg-white border border-lavenderBorder rounded-2xl max-w-md w-full shadow-2xl overflow-hidden">
+      <div class="px-5 py-3.5 bg-lavenderBg border-b border-lavenderBorder flex items-center justify-between">
+        <h3 class="text-sm font-extrabold text-deepPurple">Reset to Original 2025 Dataset?</h3>
+        <button type="button" data-close-modal="resetModal" class="p-1 rounded-lg text-mutedSlate hover:text-deepPurple">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-5 text-xs text-charcoal space-y-4">
+        <p>This will discard all inline campaign edits, custom added campaigns, and task changes, restoring the exact audited <strong>CampusFest 2025</strong> baseline dataset and default Bengaluru execution tasks.</p>
+        <div class="flex justify-end gap-2">
+          <button type="button" data-close-modal="resetModal" class="px-4 py-2 rounded-xl font-semibold border border-lavenderBorder text-mutedSlate hover:bg-lavenderBg">Cancel</button>
+          <button type="button" id="confirmResetBtn" class="px-4 py-2 rounded-xl font-bold bg-deepPurple text-white hover:bg-royal">Confirm Reset</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed bottom-4 left-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ==================== APPLICATION SCRIPT (MODULE FOR FIREBASE + GEMINI + STATE) ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    /* =========================================================================
+       1. EXACT EMBEDDED HISTORICAL CAMPUSFEST 2025 SEED DATASET (VERBATIM)
+       Schema per campaign:
+       [0:spend, 1:impressions, 2:clicks, 3:identified_ext, 4:registrations,
+        5:confirmed, 6:cancelled, 7:waitlisted, 8:verified_visitors, 9:brochure_downloads]
+       ========================================================================= */
+    const SEED_SNAPSHOTS = {
+      "2025-01-31":{"C01":[4300,12218,449,103,44,23,1,1,0,59],"C02":[0,0,0,0,0,0,0,0,0,0],"C03":[0,0,0,0,0,0,0,0,0,0],"C04":[3150,6095,247,34,9,3,1,0,0,26],"C05":[0,0,0,0,0,0,0,0,0,0],"C06":[3500,9830,332,74,43,29,3,0,0,43],"C07":[0,0,0,0,0,0,0,0,0,0],"WALK_IN":[0,0,0,0,0,0,0,0,0,0]},
+      "2025-02-15":{"C01":[17200,39593,1407,228,144,118,7,3,0,135],"C02":[24000,78707,2155,440,241,171,14,9,0,96],"C03":[15250,21102,512,87,35,19,2,2,0,31],"C04":[7875,29401,1291,96,60,43,2,1,0,79],"C05":[1950,4095,203,37,10,3,0,0,0,20],"C06":[5600,21896,738,131,92,72,5,1,0,87],"C07":[1600,1144,46,36,5,0,0,0,0,12],"WALK_IN":[0,0,0,0,0,0,0,0,0,0]},
+      "2025-03-01":{"C01":[23650,62401,2318,324,235,201,12,5,0,184],"C02":[52800,155192,4208,661,470,374,42,21,0,157],"C03":[24400,68204,1736,197,111,80,9,5,0,73],"C04":[12600,50518,2278,119,92,84,3,1,0,96],"C05":[7800,17957,870,101,53,39,1,0,0,62],"C06":[7700,34027,1147,164,133,115,8,4,0,120],"C07":[6400,18516,672,92,50,42,3,0,0,57],"WALK_IN":[0,0,0,0,0,0,0,0,0,0]},
+      "2025-03-14":{"C01":[30100,86924,3097,426,312,271,16,6,0,233],"C02":[67200,216024,5460,785,541,447,53,23,0,199],"C03":[42700,112213,2779,298,174,133,15,10,0,109],"C04":[17325,73981,3284,247,127,96,3,1,0,183],"C05":[13650,31246,1457,207,94,84,5,1,0,125],"C06":[9800,44233,1545,215,166,145,11,5,0,159],"C07":[8800,34131,1230,151,92,79,3,2,0,91],"WALK_IN":[0,0,0,0,0,0,0,0,0,0]},
+      "2025-03-15":{"C01":[30100,88187,3155,434,318,277,15,6,0,238],"C02":[67200,219878,5496,798,553,451,53,23,0,199],"C03":[42700,115858,2874,310,180,136,17,10,0,114],"C04":[17325,77406,3419,260,141,101,3,1,0,197],"C05":[13650,32310,1526,214,106,85,5,1,0,132],"C06":[9800,45151,1572,217,169,147,11,5,0,161],"C07":[8800,35455,1277,160,95,82,3,2,0,95],"WALK_IN":[0,0,0,0,0,0,0,0,0,0]},
+      "2025-04-01":{"C01":[38700,119062,4218,574,460,404,19,11,0,326],"C02":[86400,286691,6339,936,641,532,57,27,0,239],"C03":[54900,175508,4388,471,291,226,27,14,0,166],"C04":[28350,124566,5544,477,345,297,11,7,0,372],"C05":[17550,58553,2739,379,261,222,14,4,0,253],"C06":[12600,59126,2079,279,218,189,17,5,0,210],"C07":[14400,54216,1995,243,167,146,10,3,0,147],"WALK_IN":[0,0,0,0,0,0,0,0,0,0]},
+      "2025-04-11":{"C01":[42000,136929,4862,600,520,480,23,13,0,347],"C02":[93000,325693,6867,960,680,580,60,30,0,244],"C03":[61000,209666,5274,490,350,290,36,18,0,174],"C04":[31000,150205,6736,500,450,420,18,9,0,403],"C05":[19500,72438,3453,410,350,320,18,9,0,277],"C06":[14000,68402,2404,290,250,225,17,6,0,220],"C07":[16000,65682,2474,250,200,185,11,3,0,153],"WALK_IN":[0,0,0,0,0,0,0,0,0,0]},
+      "2025-04-12":{"C01":[42000,136929,4862,600,520,480,23,13,267,347],"C02":[93000,325693,6867,960,680,580,60,30,240,244],"C03":[61000,209666,5274,490,350,290,36,18,129,174],"C04":[31000,150205,6736,500,450,420,18,9,266,403],"C05":[19500,72438,3453,410,350,320,18,9,197,277],"C06":[14000,68402,2404,290,250,225,17,6,136,220],"C07":[16000,65682,2474,250,200,185,11,3,115,153],"WALK_IN":[0,0,0,80,0,0,0,0,80,0]},
+      "2025-04-13":{"C01":[42000,136929,4862,600,520,480,23,13,390,347],"C02":[93000,325693,6867,960,680,580,60,30,340,244],"C03":[61000,209666,5274,490,350,290,36,18,175,174],"C04":[31000,150205,6736,500,450,420,18,9,385,403],"C05":[19500,72438,3453,410,350,320,18,9,275,277],"C06":[14000,68402,2404,290,250,225,17,6,195,220],"C07":[16000,65682,2474,250,200,185,11,3,165,153],"WALK_IN":[0,0,0,125,0,0,0,0,125,0]},
+      "2025-04-20":{"C01":[42000,136929,4862,600,520,480,23,13,390,347],"C02":[93000,325693,6867,960,680,580,60,30,340,244],"C03":[59000,209666,5274,490,350,290,36,18,175,174],"C04":[31000,150205,6736,500,450,420,18,9,385,403],"C05":[19000,72438,3453,410,350,320,18,9,275,277],"C06":[14000,68402,2404,290,250,225,17,6,195,220],"C07":[16000,65682,2474,250,200,185,11,3,165,153],"WALK_IN":[0,0,0,125,0,0,0,0,125,0]}
+    };
+
+    const SEED_CAMPAIGN_META = {
+      C01: { id: 'C01', name: 'Campus Ambassadors', channel: 'ambassadors', owner: 'Meera Iyer', status: 'Scaling', form_abandoners: 30, gate_denied_only: 30, gate_pending: 30 },
+      C02: { id: 'C02', name: 'Paid Social', channel: 'paid_social', owner: 'Arjun Verma', status: 'Watch', form_abandoners: 100, gate_denied_only: 0, gate_pending: 0 },
+      C03: { id: 'C03', name: 'Creator Partners', channel: 'creators', owner: 'Nisha Rao', status: 'Watch', form_abandoners: 70, gate_denied_only: 0, gate_pending: 0 },
+      C04: { id: 'C04', name: 'College Partnerships', channel: 'college_partners', owner: 'Meera Iyer', status: 'Scaling', form_abandoners: 20, gate_denied_only: 0, gate_pending: 0 },
+      C05: { id: 'C05', name: 'Student Referrals', channel: 'referrals', owner: 'Dev Malhotra', status: 'Scaling', form_abandoners: 30, gate_denied_only: 0, gate_pending: 0 },
+      C06: { id: 'C06', name: 'Organic Search', channel: 'organic', owner: 'Arjun Verma', status: 'Active', form_abandoners: 15, gate_denied_only: 0, gate_pending: 0 },
+      C07: { id: 'C07', name: 'Community Groups', channel: 'community', owner: 'Nisha Rao', status: 'Active', form_abandoners: 10, gate_denied_only: 0, gate_pending: 0 },
+      WALK_IN: { id: 'WALK_IN', name: 'Walk-in / Unattributed', channel: 'walk_in', owner: 'Unassigned', status: 'Active', form_abandoners: 0, gate_denied_only: 0, gate_pending: 0 }
+    };
+
+    const SEED_TASKS = [
+      { id: 'T-101', title: 'Sign MOUs with top 15 Bengaluru tech & cultural clubs (RVCE, BMSCE, PES, MSRIT)', campaignId: 'C04', owner: 'Meera Iyer', deadline: '2025-03-10', priority: 'P0', status: 'In Progress', impact: '+600 Base / +950 Stretch visitors', source: 'Manual' },
+      { id: 'T-102', title: 'Deploy offline QR cache + dual-scanner fast lane to plug 60 C01 gate leaks', campaignId: 'C01', owner: 'Meera Iyer', deadline: '2025-04-08', priority: 'P0', status: 'In Progress', impact: '+60 gate saves; <0.5% denial rate', source: 'AI Copilot' },
+      { id: 'T-103', title: 'Launch Squad-of-4 WhatsApp group pass with metro voucher unlock', campaignId: 'C05', owner: 'Dev Malhotra', deadline: '2025-03-20', priority: 'P0', status: 'Backlog', impact: '+350 Base visitors at ₹69–₹70 CAC', source: 'Manual' },
+      { id: 'T-104', title: 'Suppress confirmed IDs & run 72h recovery drip for 275 form abandoners', campaignId: 'C06', owner: 'Arjun Verma', deadline: '2025-03-28', priority: 'P1', status: 'Backlog', impact: '+70 recovered regs (>25% target)', source: 'Manual' },
+      { id: 'T-105', title: 'Audit and deduplicate 26 import retries & exclude 60 internal/staff/test IDs', campaignId: 'C07', owner: 'Nisha Rao', deadline: '2025-03-05', priority: 'P1', status: 'Done', impact: 'Clean IST analytics & zero double-counts', source: 'Manual' }
+    ];
+
+    /* Simulator default baselines: empirical 2025 visitors per ₹1K spend */
+    const SIM_EFFICIENCY = {
+      C04: { label: 'College Partnerships (C04)', base2025: 31000, optBLR: 85000, visPer1K: 12.42, showUp: 0.917 },
+      C01: { label: 'Campus Ambassadors (C01)', base2025: 42000, optBLR: 60000, visPer1K: 9.29, showUp: 0.813 },
+      C05: { label: 'Student Referrals (C05)', base2025: 19000, optBLR: 55000, visPer1K: 14.47, showUp: 0.859 },
+      C06: { label: 'Organic Search & Retarget (C06)', base2025: 14000, optBLR: 30000, visPer1K: 13.93, showUp: 0.867 },
+      C07: { label: 'Community Groups (C07)', base2025: 16000, optBLR: 25000, visPer1K: 10.31, showUp: 0.892 },
+      C02: { label: 'Paid Social (C02 — Pruned)', base2025: 93000, optBLR: 15000, visPer1K: 3.66, showUp: 0.586 },
+      C03: { label: 'Creator Partners (C03 — Pruned)', base2025: 59000, optBLR: 5000, visPer1K: 2.97, showUp: 0.603 }
+    };
+
+    /* =========================================================================
+       2. APPLICATION STATE & FIREBASE PERSISTENCE (WITH SAFE SESSION FALLBACK)
+       ========================================================================= */
+    function deepClone(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    const appState = {
+      selectedDate: '2025-04-20',
+      benchmarkMode: 'historical', // 'historical' | 'bengaluru'
+      activeTab: 'overview',
+      scatterMode: 'brochure', // 'brochure' | 'cac'
+      taskFilter: 'All',
+      copilotOpen: window.innerWidth >= 1024,
+      isModified: false,
+      snapshots: deepClone(SEED_SNAPSHOTS),
+      campaignMeta: deepClone(SEED_CAMPAIGN_META),
+      tasks: deepClone(SEED_TASKS),
+      simulatorBudgets: {
+        C04: 85000, C01: 60000, C05: 55000, C06: 30000, C07: 25000, C02: 15000, C03: 5000
+      },
+      chatHistory: [],
+      pendingActions: {} // actionId -> { payload, applied }
+    };
+
+    /* Firebase State (Strictly follows Rules 1, 2, 3) */
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'campusfest-growth-center';
+
+    async function initCloudPersistence() {
+      const pill = document.getElementById('syncStatusPill');
+      try {
+        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+          updateSyncPill('Session Active');
+          return;
+        }
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        // Rule 3: Auth BEFORE any Firestore query
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          const cred = await signInWithCustomToken(auth, __initial_auth_token);
+          currentUser = cred.user;
+        } else {
+          const cred = await signInAnonymously(auth);
+          currentUser = cred.user;
+        }
+
+        if (!currentUser) {
+          updateSyncPill('Session Active');
+          return;
+        }
+
+        // Rule 1: Strict private user path
+        const stateRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'growth_center', 'state');
+        const snap = await getDoc(stateRef);
+        if (snap.exists()) {
+          const saved = snap.data();
+          if (saved.snapshotsJson) appState.snapshots = JSON.parse(saved.snapshotsJson);
+          if (saved.campaignMetaJson) appState.campaignMeta = JSON.parse(saved.campaignMetaJson);
+          if (saved.tasksJson) appState.tasks = JSON.parse(saved.tasksJson);
+          if (typeof saved.isModified === 'boolean') appState.isModified = saved.isModified;
+          if (saved.selectedDate && appState.snapshots[saved.selectedDate]) {
+            appState.selectedDate = saved.selectedDate;
+            document.getElementById('snapshotSelect').value = saved.selectedDate;
+          }
+          renderAll();
+        }
+        updateSyncPill('Cloud Synced');
+      } catch (err) {
+        updateSyncPill('Session Active');
+      }
+    }
+
+    async function persistState() {
+      if (!db || !currentUser) return;
+      try {
+        updateSyncPill('Saving...');
+        const stateRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'growth_center', 'state');
+        await setDoc(stateRef, {
+          snapshotsJson: JSON.stringify(appState.snapshots),
+          campaignMetaJson: JSON.stringify(appState.campaignMeta),
+          tasksJson: JSON.stringify(appState.tasks),
+          isModified: appState.isModified,
+          selectedDate: appState.selectedDate,
+          updatedAt: new Date().toISOString()
+        });
+        updateSyncPill('Cloud Synced');
+      } catch (err) {
+        updateSyncPill('Session Active');
+      }
+    }
+
+    function updateSyncPill(label) {
+      const pill = document.getElementById('syncStatusPill');
+      if (!pill) return;
+      pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-royal"></span><span>${label}</span>`;
+    }
+
+    /* =========================================================================
+       3. CORE ANALYTICS ENGINE (DETERMINISTIC METRICS, THRESHOLDS & OWNERS)
+       ========================================================================= */
+    function getActivePlan(dateStr) {
+      if (appState.benchmarkMode === 'bengaluru') {
+        return {
+          name: 'Bengaluru Base (3,200)',
+          identifiedGoal: 4779,
+          regGoal: 3946,
+          visitorGoal: 3200,
+          stretchGoal: 4000,
+          budget: 300000,
+          venueCap: 4500
+        };
+      }
+      if (dateStr <= '2025-03-14') {
+        return {
+          name: 'Launch Plan (1,800)',
+          identifiedGoal: 3200,
+          regGoal: 2800,
+          visitorGoal: 1800,
+          stretchGoal: 2200,
+          budget: 240000,
+          venueCap: 4500
+        };
+      }
+      return {
+        name: 'Revised Plan (2,200)',
+        identifiedGoal: 3600,
+        regGoal: 3200,
+        visitorGoal: 2200,
+        stretchGoal: 4000,
+        budget: 300000,
+        venueCap: 4500
+      };
+    }
+
+    function computeCampaignRow(id, arr) {
+      const meta = appState.campaignMeta[id] || { id, name: id, channel: 'custom', owner: 'Unassigned', status: 'Active', form_abandoners: 0, gate_denied_only: 0, gate_pending: 0 };
+      const [spend, impressions, clicks, identified, registrations, confirmed, cancelled, waitlisted, visitors, brochure] = arr;
+
+      const isWalkIn = id === 'WALK_IN';
+      const idToReg = identified > 0 ? (registrations / identified) * 100 : 0;
+      const regToConf = registrations > 0 ? (confirmed / registrations) * 100 : 0;
+      const cancelRate = registrations > 0 ? (cancelled / registrations) * 100 : 0;
+      const brochureRate = identified > 0 ? (brochure / identified) * 100 : 0;
+      const showUpRate = confirmed > 0 ? (visitors / confirmed) * 100 : 0;
+      const costPerConf = confirmed > 0 ? spend / confirmed : (spend > 0 ? Infinity : 0);
+      const cacPerVis = visitors > 0 ? spend / visitors : null;
+      const ctr = impressions > 0 ? (clicks / impressions) * 100 : 0;
+
+      // Leading-indicator show-up projection for pre-fest dates (fitted to 2025 r=0.952 relationship)
+      const projectedShowUpPct = isWalkIn ? 100 : Math.min(93, Math.max(54, 44.5 + 0.58 * brochureRate));
+      const projectedVisitors = visitors > 0 ? visitors : Math.round(confirmed * (projectedShowUpPct / 100));
+
+      // Live Threshold Decision Rule
+      let decision = 'CHANGE';
+      const reasons = [];
+      if (isWalkIn) {
+        decision = 'ORGANIC';
+        reasons.push('₹0 CAC walk-in traffic');
+      } else if (spend === 0 && identified === 0) {
+        decision = 'IDLE';
+        reasons.push('Not yet launched as of snapshot');
+      } else {
+        if (costPerConf > 140) reasons.push(`Cost/Conf ₹${Math.round(costPerConf)} > ₹140`);
+        if (cancelRate > 7.5) reasons.push(`Cancel ${cancelRate.toFixed(1)}% > 7.5%`);
+        if (identified >= 20 && brochureRate < 42) reasons.push(`Brochure DL ${brochureRate.toFixed(1)}% < 42%`);
+
+        if (reasons.length > 0) {
+          decision = 'STOP';
+        } else if (confirmed > 0 && costPerConf < 95 && brochureRate >= 55) {
+          decision = 'SCALE';
+          reasons.push(`Cost/Conf ₹${Math.round(costPerConf)} < ₹95 & Brochure ${brochureRate.toFixed(1)}% ≥ 55%`);
+        } else {
+          decision = 'CHANGE';
+          reasons.push('Mid-band efficiency; monitor & optimize');
+        }
+      }
+
+      return {
+        ...meta,
+        spend, impressions, clicks, identified, registrations, confirmed, cancelled, waitlisted, visitors, brochure,
+        idToReg, regToConf, cancelRate, brochureRate, showUpRate, costPerConf, cacPerVis, ctr,
+        projectedShowUpPct, projectedVisitors, decision, reasons
+      };
+    }
+
+    function computeSnapshotAnalytics(dateStr = appState.selectedDate) {
+      const snap = appState.snapshots[dateStr] || appState.snapshots['2025-04-20'];
+      const rows = Object.keys(snap).map(id => computeCampaignRow(id, snap[id]));
+      const campaignRows = rows.filter(r => r.id !== 'WALK_IN');
+      const walkInRow = rows.find(r => r.id === 'WALK_IN');
+
+      const sum = (list, key) => list.reduce((acc, r) => acc + (Number(r[key]) || 0), 0);
+
+      const totalSpend = sum(rows, 'spend');
+      const totalImpressions = sum(rows, 'impressions');
+      const totalClicks = sum(rows, 'clicks');
+      const totalIdentified = sum(rows, 'identified');
+      const campaignIdentified = sum(campaignRows, 'identified');
+      const totalRegs = sum(rows, 'registrations');
+      const totalConfirmed = sum(rows, 'confirmed');
+      const totalCancelled = sum(rows, 'cancelled');
+      const totalWaitlisted = sum(rows, 'waitlisted');
+      const totalVisitors = sum(rows, 'visitors');
+      const campaignVisitors = sum(campaignRows, 'visitors');
+      const walkInVisitors = walkInRow ? walkInRow.visitors : 0;
+      const totalBrochure = sum(campaignRows, 'brochure');
+      const totalProjectedVisitors = sum(campaignRows, 'projectedVisitors') + (walkInVisitors > 0 ? walkInVisitors : 125);
+
+      const isPreFest = totalVisitors === 0;
+      const blendedShowUp = totalConfirmed > 0 ? (campaignVisitors / totalConfirmed) * 100 : 0;
+      const blendedCancelRate = totalRegs > 0 ? (totalCancelled / totalRegs) * 100 : 0;
+      const blendedCac = totalVisitors > 0 ? totalSpend / totalVisitors : (totalConfirmed > 0 ? totalSpend / totalConfirmed : 0);
+      const campaignCac = campaignVisitors > 0 ? totalSpend / campaignVisitors : 0;
+      const nsm = totalSpend > 0 ? (totalVisitors / (totalSpend / 1000)) : 0;
+      const projectedNsm = totalSpend > 0 ? (totalProjectedVisitors / (totalSpend / 1000)) : 0;
+
+      // Owner Rollups
+      const ownerMap = {};
+      campaignRows.forEach(r => {
+        if (!ownerMap[r.owner]) {
+          ownerMap[r.owner] = { owner: r.owner, campaigns: [], spend: 0, identified: 0, registrations: 0, confirmed: 0, cancelled: 0, visitors: 0, brochure: 0 };
+        }
+        const o = ownerMap[r.owner];
+        o.campaigns.push(r.id);
+        o.spend += r.spend;
+        o.identified += r.identified;
+        o.registrations += r.registrations;
+        o.confirmed += r.confirmed;
+        o.cancelled += r.cancelled;
+        o.visitors += r.visitors;
+        o.brochure += r.brochure;
+      });
+      const owners = Object.values(ownerMap).map(o => ({
+        ...o,
+        cac: o.visitors > 0 ? o.spend / o.visitors : null,
+        costPerConf: o.confirmed > 0 ? o.spend / o.confirmed : null,
+        showUp: o.confirmed > 0 ? (o.visitors / o.confirmed) * 100 : 0,
+        brochureRate: o.identified > 0 ? (o.brochure / o.identified) * 100 : 0,
+        cancelRate: o.registrations > 0 ? (o.cancelled / o.registrations) * 100 : 0,
+        taskCount: appState.tasks.filter(t => t.owner === o.owner && t.status !== 'Done').length
+      })).sort((a, b) => (a.cac ?? 9999) - (b.cac ?? 9999));
+
+      const plan = getActivePlan(dateStr);
+
+      return {
+        dateStr, plan, rows, campaignRows, walkInRow, owners,
+        totals: {
+          spend: totalSpend,
+          impressions: totalImpressions,
+          clicks: totalClicks,
+          identified: totalIdentified,
+          campaignIdentified,
+          registrations: totalRegs,
+          confirmed: totalConfirmed,
+          cancelled: totalCancelled,
+          waitlisted: totalWaitlisted,
+          visitors: totalVisitors,
+          campaignVisitors,
+          walkInVisitors,
+          brochure: totalBrochure,
+          projectedVisitors: totalProjectedVisitors,
+          isPreFest,
+          blendedShowUp,
+          blendedCancelRate,
+          blendedCac,
+          campaignCac,
+          nsm,
+          projectedNsm
+        }
+      };
+    }
+
+    function formatINR(num) {
+      if (num === null || num === undefined || !isFinite(num)) return '—';
+      return '₹' + Math.round(num).toLocaleString('en-IN');
+    }
+    function formatLakhs(num) {
+      if (num >= 100000) return '₹' + (num / 100000).toFixed(2) + 'L';
+      if (num >= 1000) return '₹' + (num / 1000).toFixed(1) + 'K';
+      return '₹' + Math.round(num);
+    }
+
+    /* =========================================================================
+       4. CHART.JS INSTANCES & RENDERERS
+       ========================================================================= */
+    let funnelChartInstance = null;
+    let scatterChartInstance = null;
+
+    function renderFunnelChart(analytics) {
+      const ctx = document.getElementById('funnelChart');
+      if (!ctx) return;
+      const t = analytics.totals;
+
+      // Render top 5 stage conversion pills
+      const stages = [
+        { label: 'Clicks', val: t.clicks, rate: t.impressions > 0 ? `${((t.clicks / t.impressions) * 100).toFixed(1)}% CTR` : '—' },
+        { label: 'Leads (Ext)', val: t.identified, rate: t.clicks > 0 ? `${((t.campaignIdentified / t.clicks) * 100).toFixed(1)}% Clk→ID` : '—' },
+        { label: 'Registered', val: t.registrations, rate: t.campaignIdentified > 0 ? `${((t.registrations / t.campaignIdentified) * 100).toFixed(1)}% ID→Reg` : '—' },
+        { label: 'Confirmed', val: t.confirmed, rate: t.registrations > 0 ? `${((t.confirmed / t.registrations) * 100).toFixed(1)}% Reg→Cnf` : '—' },
+        { label: t.isPreFest ? 'Proj. Vis*' : 'Verified', val: t.isPreFest ? t.projectedVisitors : t.visitors, rate: t.isPreFest ? 'Brochure model' : `${t.blendedShowUp.toFixed(1)}% Show-Up` }
+      ];
+
+      document.getElementById('funnelStageStrip').innerHTML = stages.map((s, idx) => `
+        <div class="${idx === 4 ? 'bg-lavenderSoft border-royal/40' : 'bg-lavenderBg border-lavenderBorder'} border rounded-xl p-2 text-center">
+          <div class="text-[9px] font-bold uppercase text-mutedSlate truncate">${s.label}</div>
+          <div class="text-xs sm:text-sm font-extrabold text-deepPurple tabular-nums mt-0.5">${s.val.toLocaleString('en-IN')}</div>
+          <div class="text-[9px] font-semibold text-royal truncate mt-0.5">${s.rate}</div>
+        </div>
+      `).join('');
+
+      const e2e = t.identified > 0 ? ((t.visitors / t.identified) * 100).toFixed(1) : '0.0';
+      document.getElementById('funnelEndToEndBadge').textContent = t.isPreFest
+        ? `ID→Conf: ${t.campaignIdentified > 0 ? ((t.confirmed / t.campaignIdentified) * 100).toFixed(1) : 0}%`
+        : `ID→Vis: ${e2e}%`;
+
+      if (funnelChartInstance) funnelChartInstance.destroy();
+      funnelChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['Identified Ext.', 'Registrations', 'Confirmed Passes', t.isPreFest ? 'Projected Visitors*' : 'Verified Visitors'],
+          datasets: [{
+            label: 'External People',
+            data: [t.identified, t.registrations, t.confirmed, t.isPreFest ? t.projectedVisitors : t.visitors],
+            backgroundColor: ['#C5BAEE', '#998BD5', '#7D6AC9', '#583FBA'],
+            borderRadius: 8,
+            barThickness: 26
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#2E1A70',
+              titleFont: { family: 'Montserrat', size: 11, weight: 'bold' },
+              bodyFont: { family: 'Montserrat', size: 11 },
+              callbacks: {
+                label: (c) => ` ${c.raw.toLocaleString('en-IN')} unique external people`
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { color: '#EDE8FE' },
+              ticks: { font: { family: 'Montserrat', size: 10 }, color: '#6D6D6D' }
+            },
+            y: {
+              grid: { display: false },
+              ticks: { font: { family: 'Montserrat', size: 11, weight: '600' }, color: '#2E1A70' }
+            }
+          }
+        }
+      });
+    }
+
+    /* Custom Chart.js plugin for shaded Stop Zone (<42% Brochure DL) & clean point labels */
+    const scatterOverlayPlugin = {
+      id: 'scatterOverlayPlugin',
+      beforeDatasetsDraw(chart) {
+        if (appState.scatterMode !== 'brochure') return;
+        const { ctx, chartArea: { top, bottom, left, right }, scales: { x } } = chart;
+        if (!x) return;
+        const stopX = x.getPixelForValue(42);
+        const clampedX = Math.max(left, Math.min(right, stopX));
+        ctx.save();
+        ctx.fillStyle = 'rgba(237, 232, 254, 0.55)';
+        ctx.fillRect(left, top, clampedX - left, bottom - top);
+        ctx.strokeStyle = '#7D6AC9';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.moveTo(clampedX, top);
+        ctx.lineTo(clampedX, bottom);
+        ctx.stroke();
+        ctx.fillStyle = '#583FBA';
+        ctx.font = '700 10px Montserrat, sans-serif';
+        ctx.fillText('STOP ZONE (<42%)', left + 8, top + 16);
+        ctx.restore();
+      },
+      afterDatasetsDraw(chart) {
+        const { ctx } = chart;
+        ctx.save();
+        ctx.font = '600 10px Montserrat, sans-serif';
+        ctx.fillStyle = '#2E1A70';
+        const meta = chart.getDatasetMeta(0);
+        meta.data.forEach((pt, idx) => {
+          const raw = chart.data.datasets[0].data[idx];
+          if (!raw) return;
+          ctx.fillText(raw.shortLabel, pt.x + 9, pt.y + 3);
+        });
+        ctx.restore();
+      }
+    };
+
+    function renderScatterChart(analytics) {
+      const ctx = document.getElementById('diagnosticScatterChart');
+      if (!ctx) return;
+
+      const isPreFest = analytics.totals.isPreFest;
+      const activeCampaigns = analytics.campaignRows.filter(r => r.identified > 0 || r.spend > 0);
+      const mode = appState.scatterMode;
+
+      const titleEl = document.getElementById('scatterChartTitle');
+      const subEl = document.getElementById('scatterChartSub');
+
+      let points = [];
+      let xTitle = '';
+      let yTitle = '';
+
+      if (mode === 'brochure') {
+        titleEl.textContent = isPreFest
+          ? 'Leading Signal: Brochure DL % vs. Projected Show-Up %'
+          : 'Leading Signal: Brochure DL % vs. Actual Show-Up %';
+        subEl.textContent = isPreFest
+          ? 'Pre-fest snapshot: Y-axis uses 2025 brochure-to-show-up model (r = 0.952). Stop Zone <42%.'
+          : 'Deduplicated external campaigns. Stop Zone (<42% Brochure DL) isolates C02 Paid Social & C03 Creators.';
+        xTitle = 'Brochure Download Rate (% of Identified Leads)';
+        yTitle = isPreFest ? 'Projected Show-Up (%)' : 'Actual Show-Up (% Confirmed → Vis)';
+        points = activeCampaigns.map(r => ({
+          x: Number(r.brochureRate.toFixed(1)),
+          y: Number((isPreFest ? r.projectedShowUpPct : r.showUpRate).toFixed(1)),
+          r: Math.max(6, Math.min(15, Math.sqrt(Math.max(r.confirmed, 20)) * 0.55)),
+          shortLabel: r.id,
+          name: r.name,
+          decision: r.decision,
+          spend: r.spend,
+          visitors: r.visitors
+        }));
+      } else {
+        titleEl.textContent = isPreFest
+          ? 'Efficiency Quadrant: Cost / Confirmed Reg (₹) vs. Brochure DL %'
+          : 'Efficiency Quadrant: True CAC / Visitor (₹) vs. Show-Up %';
+        subEl.textContent = isPreFest
+          ? 'Pre-fest view: lower Cost/Confirmed & higher Brochure DL % signals highest ROI.'
+          : 'Upper-left quadrant = Low CAC + High Show-Up (Community winners vs. Cold Paid/Creators).';
+        xTitle = isPreFest ? 'Cost per Confirmed Registration (₹)' : 'True CAC per Verified Visitor (₹)';
+        yTitle = isPreFest ? 'Brochure Download Rate (%)' : 'Actual Show-Up (%)';
+        points = activeCampaigns
+          .filter(r => (isPreFest ? isFinite(r.costPerConf) : r.cacPerVis !== null))
+          .map(r => ({
+            x: Number((isPreFest ? r.costPerConf : r.cacPerVis).toFixed(1)),
+            y: Number((isPreFest ? r.brochureRate : r.showUpRate).toFixed(1)),
+            r: Math.max(6, Math.min(15, Math.sqrt(Math.max(r.confirmed, 20)) * 0.55)),
+            shortLabel: r.id,
+            name: r.name,
+            decision: r.decision,
+            spend: r.spend,
+            visitors: r.visitors
+          }));
+      }
+
+      if (scatterChartInstance) scatterChartInstance.destroy();
+      scatterChartInstance = new Chart(ctx, {
+        type: 'bubble',
+        plugins: [scatterOverlayPlugin],
+        data: {
+          datasets: [{
+            label: 'Campaigns',
+            data: points,
+            backgroundColor: points.map(p => p.decision === 'STOP' ? 'rgba(153, 139, 213, 0.45)' : 'rgba(88, 63, 186, 0.78)'),
+            borderColor: points.map(p => p.decision === 'STOP' ? '#2E1A70' : '#2E1A70'),
+            borderWidth: 1.5
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: { padding: { right: 34, top: 8 } },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#2E1A70',
+              titleFont: { family: 'Montserrat', size: 11, weight: 'bold' },
+              bodyFont: { family: 'Montserrat', size: 11 },
+              callbacks: {
+                title: (items) => `${items[0].raw.shortLabel} — ${items[0].raw.name}`,
+                label: (item) => {
+                  const d = item.raw;
+                  return [
+                    ` ${xTitle.split('(')[0].trim()}: ${mode === 'brochure' ? d.x + '%' : '₹' + d.x}`,
+                    ` ${yTitle.split('(')[0].trim()}: ${d.y}%`,
+                    ` Net Spend: ${formatINR(d.spend)} • Status: ${d.decision}`
+                  ];
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              title: { display: true, text: xTitle, font: { family: 'Montserrat', size: 10, weight: '700' }, color: '#2E1A70' },
+              grid: { color: '#F0ECFC' },
+              ticks: { font: { family: 'Montserrat', size: 10 }, color: '#6D6D6D' }
+            },
+            y: {
+              title: { display: true, text: yTitle, font: { family: 'Montserrat', size: 10, weight: '700' }, color: '#2E1A70' },
+              grid: { color: '#F0ECFC' },
+              ticks: { font: { family: 'Montserrat', size: 10 }, color: '#6D6D6D' }
+            }
+          }
+        }
+      });
+    }
+
+    /* =========================================================================
+       5. DOM RENDERERS (TABS 1, 2, 3 & HEADER)
+       ========================================================================= */
+    function renderDecisionBadge(decision, reasons) {
+      const tip = reasons.join(' • ');
+      if (decision === 'SCALE') {
+        return `<span title="${tip}" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-royal text-white"><i data-lucide="trending-up" class="w-3 h-3"></i>SCALE</span>`;
+      }
+      if (decision === 'STOP') {
+        return `<span title="${tip}" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-white text-deepPurple border-2 border-deepPurple"><i data-lucide="octagon-alert" class="w-3 h-3"></i>STOP</span>`;
+      }
+      if (decision === 'ORGANIC') {
+        return `<span title="${tip}" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-lavenderBg text-royal border border-lavenderBorder">ORGANIC</span>`;
+      }
+      if (decision === 'IDLE') {
+        return `<span title="${tip}" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-gray-100 text-mutedSlate">IDLE</span>`;
+      }
+      return `<span title="${tip}" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-lavenderSoft text-deepPurple border border-lavenderBorder"><i data-lucide="sliders" class="w-3 h-3"></i>CHANGE</span>`;
+    }
+
+    function renderOverviewTab(analytics) {
+      const t = analytics.totals;
+      const p = analytics.plan;
+
+      // Update Plan Badge
+      document.getElementById('activePlanBadge').textContent = p.name;
+
+      // Modified Badge
+      const modBadge = document.getElementById('liveModifiedBadge');
+      if (appState.isModified) {
+        modBadge.classList.remove('hidden');
+        modBadge.classList.add('inline-flex');
+      } else {
+        modBadge.classList.add('hidden');
+        modBadge.classList.remove('inline-flex');
+      }
+
+      // KPI 1: Visitors
+      const displayVis = t.isPreFest ? t.projectedVisitors : t.visitors;
+      const visPct = p.visitorGoal > 0 ? (displayVis / p.visitorGoal) * 100 : 0;
+      const visGap = displayVis - p.visitorGoal;
+      document.getElementById('kpiVisitors').textContent = t.isPreFest ? `${t.visitors} (${displayVis}*)` : t.visitors.toLocaleString('en-IN');
+      document.getElementById('kpiVisitorsSub').textContent = t.isPreFest
+        ? `Projected* ${visPct.toFixed(0)}% of ${p.visitorGoal.toLocaleString('en-IN')} Goal`
+        : `${visPct.toFixed(1)}% of ${p.visitorGoal.toLocaleString('en-IN')} Goal (${visGap >= 0 ? '+' : ''}${visGap})`;
+      document.getElementById('kpiVisitorsBar').style.width = `${Math.min(100, visPct)}%`;
+      document.getElementById('kpiVisitorsFoot').textContent = t.isPreFest
+        ? `Fest Apr 12–13 • *Proj. from brochure DL %`
+        : `External only • ${t.walkInVisitors} walk-ins incl.`;
+
+      // KPI 2: Spend
+      const spendPct = p.budget > 0 ? (t.spend / p.budget) * 100 : 0;
+      const unspent = p.budget - t.spend;
+      document.getElementById('kpiSpend').textContent = formatLakhs(t.spend);
+      document.getElementById('kpiSpendSub').textContent = `${spendPct.toFixed(1)}% of ${formatLakhs(p.budget)} Budget`;
+      document.getElementById('kpiSpendBar').style.width = `${Math.min(100, spendPct)}%`;
+      const creditNote = analytics.dateStr === '2025-04-20'
+        ? 'Incl. -₹6.5K credits (₹2.5K post-fest)'
+        : analytics.dateStr >= '2025-04-11'
+          ? 'Incl. -₹4.0K Apr 10 credits (pre-Apr 16)'
+          : `${unspent >= 0 ? formatINR(unspent) + ' remaining' : formatINR(-unspent) + ' over cap'}`;
+      document.getElementById('kpiSpendFoot').textContent = creditNote;
+
+      // KPI 3: Confirmed & Cancel
+      const regToConfPct = t.registrations > 0 ? (t.confirmed / t.registrations) * 100 : 0;
+      document.getElementById('kpiConfirmed').textContent = t.confirmed.toLocaleString('en-IN');
+      document.getElementById('kpiConfirmedSub').textContent = `${regToConfPct.toFixed(1)}% of ${t.registrations.toLocaleString('en-IN')} Regs`;
+      document.getElementById('kpiCancelBadge').textContent = `Cancel: ${t.blendedCancelRate.toFixed(1)}% (${t.cancelled})`;
+      document.getElementById('kpiWaitlistBadge').textContent = `Waitlist: ${t.waitlisted}`;
+
+      // KPI 4: Blended CAC
+      document.getElementById('kpiCacLabel').textContent = t.isPreFest ? 'Cost / Conf. Reg' : 'Blended CAC';
+      document.getElementById('kpiCac').textContent = t.blendedCac > 0 ? `₹${t.blendedCac.toFixed(1)}` : '—';
+      document.getElementById('kpiCacSub').textContent = t.isPreFest
+        ? `Proj. CAC*: ₹${t.projectedVisitors > 0 ? (t.spend / t.projectedVisitors).toFixed(1) : '—'}`
+        : `Campaign CAC: ₹${t.campaignCac.toFixed(1)}`;
+      document.getElementById('kpiCacFoot').textContent = appState.benchmarkMode === 'bengaluru'
+        ? 'Target: ₹93.8 Base • ₹75.0 Stretch'
+        : '5 Community channels avg: ₹86.5 CAC';
+
+      // KPI 5: North Star
+      document.getElementById('kpiNsm').textContent = t.isPreFest ? `${t.projectedNsm.toFixed(1)}*` : t.nsm.toFixed(2);
+      document.getElementById('kpiNsmFoot').textContent = t.isPreFest
+        ? '*Projected NSM (Confirmed brochure proxy)'
+        : 'Target: 10.7 Base • 13.3 Stretch';
+
+      // Pre-Fest Banner
+      const banner = document.getElementById('preFestBanner');
+      if (t.isPreFest) {
+        banner.classList.remove('hidden');
+        const stopList = analytics.campaignRows.filter(r => r.decision === 'STOP').map(r => `${r.id} (${r.name})`).join(', ');
+        document.getElementById('preFestDetail').textContent =
+          `As of ${analytics.dateStr} IST, check-ins have not started (0 observed visitors). Based on ${t.confirmed.toLocaleString('en-IN')} confirmed passes and channel brochure intent, projected turnout is ~${t.projectedVisitors.toLocaleString('en-IN')} visitors. ${stopList ? 'Active STOP alerts: ' + stopList + '.' : 'All active channels within guardrails.'}`;
+      } else {
+        banner.classList.add('hidden');
+      }
+
+      // Render Charts
+      renderFunnelChart(analytics);
+      renderScatterChart(analytics);
+
+      // Render Campaign Diagnostics Table
+      const tbody = document.getElementById('diagnosticsTableBody');
+      tbody.innerHTML = analytics.rows.map(r => `
+        <tr class="hover:bg-lavenderBg/60 transition-colors">
+          <td class="py-2.5 px-3">
+            <div class="font-bold text-deepPurple">${r.id} <span class="font-semibold text-charcoal ml-1">${r.name}</span></div>
+            <div class="text-[10px] text-mutedSlate">${r.reasons[0] || ''}</div>
+          </td>
+          <td class="py-2.5 px-2.5 text-mutedSlate font-medium whitespace-nowrap">${r.owner}</td>
+          <td class="py-2.5 px-2.5 text-right font-semibold tabular-nums whitespace-nowrap">${formatINR(r.spend)}</td>
+          <td class="py-2.5 px-2.5 text-right tabular-nums">${r.identified.toLocaleString('en-IN')}</td>
+          <td class="py-2.5 px-2.5 text-right tabular-nums">${r.registrations.toLocaleString('en-IN')}</td>
+          <td class="py-2.5 px-2.5 text-right tabular-nums font-semibold text-deepPurple">${r.confirmed.toLocaleString('en-IN')}</td>
+          <td class="py-2.5 px-2.5 text-right tabular-nums ${r.cancelRate > 7.5 ? 'font-extrabold text-deepPurple underline decoration-royal' : ''}">${r.id === 'WALK_IN' ? '—' : r.cancelRate.toFixed(1) + '%'}</td>
+          <td class="py-2.5 px-2.5 text-right tabular-nums ${r.id !== 'WALK_IN' && r.identified >= 20 && r.brochureRate < 42 ? 'font-extrabold text-deepPurple underline decoration-royal' : ''}">${r.id === 'WALK_IN' ? '—' : r.brochureRate.toFixed(1) + '%'}</td>
+          <td class="py-2.5 px-2.5 text-right tabular-nums font-bold text-royal">${r.visitors.toLocaleString('en-IN')}</td>
+          <td class="py-2.5 px-2.5 text-right tabular-nums">${r.id === 'WALK_IN' ? '100%' : (t.isPreFest ? `<span class="text-mutedSlate">${r.projectedShowUpPct.toFixed(0)}%*</span>` : r.showUpRate.toFixed(1) + '%')}</td>
+          <td class="py-2.5 px-2.5 text-right tabular-nums font-semibold">${r.id === 'WALK_IN' ? '₹0' : (r.cacPerVis !== null ? '₹' + r.cacPerVis.toFixed(1) : (isFinite(r.costPerConf) && r.confirmed > 0 ? `<span class="text-mutedSlate">₹${Math.round(r.costPerConf)}/c</span>` : '—'))}</td>
+          <td class="py-2.5 px-2.5 text-center">${renderDecisionBadge(r.decision, r.reasons)}</td>
+          <td class="py-2.5 px-2.5 text-right">
+            <button type="button" data-ask-campaign="${r.id}" class="ask-row-ai-btn inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-bold bg-lavenderBg text-royal border border-lavenderBorder hover:bg-royal hover:text-white transition-colors">
+              <i data-lucide="sparkles" class="w-3 h-3"></i> Ask AI
+            </button>
+          </td>
+        </tr>
+      `).join('');
+
+      // Render Owner Rollup Cards
+      const ownerGrid = document.getElementById('ownerCardsGrid');
+      ownerGrid.innerHTML = analytics.owners.map((o, idx) => `
+        <div class="bg-lavenderBg border border-lavenderBorder rounded-xl p-4 flex flex-col justify-between">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="text-xs font-extrabold text-deepPurple">${o.owner}</div>
+              <div class="text-[10px] text-mutedSlate font-medium mt-0.5">Campaigns: ${o.campaigns.join(', ')}</div>
+            </div>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${idx < 2 ? 'bg-royal text-white' : 'bg-white text-deepPurple border border-lavenderBorder'}">#${idx + 1} Efficiency</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2 mt-3 pt-3 border-t border-lavenderBorder/60">
+            <div>
+              <div class="text-[9px] font-bold uppercase text-mutedSlate">${t.isPreFest ? 'Cost/Conf' : 'Blended CAC'}</div>
+              <div class="text-sm font-extrabold text-fadedPurple tabular-nums">${t.isPreFest ? (o.costPerConf ? '₹' + Math.round(o.costPerConf) : '—') : (o.cac ? '₹' + o.cac.toFixed(1) : '—')}</div>
+            </div>
+            <div>
+              <div class="text-[9px] font-bold uppercase text-mutedSlate">${t.isPreFest ? 'Brochure %' : 'Show-Up'}</div>
+              <div class="text-sm font-extrabold text-deepPurple tabular-nums">${t.isPreFest ? o.brochureRate.toFixed(1) + '%' : o.showUp.toFixed(1) + '%'}</div>
+            </div>
+            <div>
+              <div class="text-[9px] font-bold uppercase text-mutedSlate">${t.isPreFest ? 'Confirmed' : 'Visitors'}</div>
+              <div class="text-sm font-extrabold text-royal tabular-nums">${(t.isPreFest ? o.confirmed : o.visitors).toLocaleString('en-IN')}</div>
+            </div>
+          </div>
+          <div class="mt-2.5 flex items-center justify-between text-[10px] text-mutedSlate">
+            <span>Spend: <strong class="text-charcoal">${formatINR(o.spend)}</strong></span>
+            <span>Open Tasks: <strong class="text-royal">${o.taskCount}</strong></span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderCampaignManagerTab(analytics) {
+      document.getElementById('editSnapshotLabel').textContent = analytics.dateStr;
+      const tbody = document.getElementById('editableCampaignBody');
+      const owners = ['Meera Iyer', 'Dev Malhotra', 'Arjun Verma', 'Nisha Rao', 'Unassigned'];
+      const statuses = ['Active', 'Scaling', 'Watch', 'Paused', 'Stopped'];
+
+      tbody.innerHTML = analytics.rows.map(r => `
+        <tr data-edit-row="${r.id}" class="hover:bg-lavenderBg/40">
+          <td class="py-2 px-2.5 whitespace-nowrap">
+            <span class="font-extrabold text-royal">${r.id}</span>
+            <span class="font-semibold text-deepPurple ml-1">${r.name}</span>
+          </td>
+          <td class="py-2 px-2">
+            <select data-field="owner" class="rounded-lg border border-lavenderBorder bg-white px-2 py-1 text-[11px] font-medium text-charcoal focus:outline-none focus:border-royal">
+              ${owners.map(ow => `<option value="${ow}" ${r.owner === ow ? 'selected' : ''}>${ow}</option>`).join('')}
+            </select>
+          </td>
+          <td class="py-2 px-2">
+            <select data-field="status" class="rounded-lg border border-lavenderBorder bg-lavenderBg px-2 py-1 text-[11px] font-bold text-deepPurple focus:outline-none focus:border-royal">
+              ${statuses.map(st => `<option value="${st}" ${r.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+            </select>
+          </td>
+          <td class="py-2 px-1.5 text-right"><input data-field="spend" type="number" min="0" value="${r.spend}" class="w-20 text-right rounded-lg border border-lavenderBorder px-2 py-1 text-xs tabular-nums focus:outline-none focus:border-royal" /></td>
+          <td class="py-2 px-1.5 text-right"><input data-field="identified" type="number" min="0" value="${r.identified}" class="w-16 text-right rounded-lg border border-lavenderBorder px-2 py-1 text-xs tabular-nums focus:outline-none focus:border-royal" /></td>
+          <td class="py-2 px-1.5 text-right"><input data-field="registrations" type="number" min="0" value="${r.registrations}" class="w-16 text-right rounded-lg border border-lavenderBorder px-2 py-1 text-xs tabular-nums focus:outline-none focus:border-royal" /></td>
+          <td class="py-2 px-1.5 text-right"><input data-field="confirmed" type="number" min="0" value="${r.confirmed}" class="w-16 text-right rounded-lg border border-lavenderBorder px-2 py-1 text-xs tabular-nums focus:outline-none focus:border-royal" /></td>
+          <td class="py-2 px-1.5 text-right"><input data-field="cancelled" type="number" min="0" value="${r.cancelled}" class="w-14 text-right rounded-lg border border-lavenderBorder px-2 py-1 text-xs tabular-nums focus:outline-none focus:border-royal" /></td>
+          <td class="py-2 px-1.5 text-right"><input data-field="brochure" type="number" min="0" value="${r.brochure}" class="w-16 text-right rounded-lg border border-lavenderBorder px-2 py-1 text-xs tabular-nums focus:outline-none focus:border-royal" /></td>
+          <td class="py-2 px-1.5 text-right"><input data-field="visitors" type="number" min="0" value="${r.visitors}" class="w-16 text-right rounded-lg border border-lavenderBorder px-2 py-1 text-xs font-bold text-royal tabular-nums focus:outline-none focus:border-royal" /></td>
+          <td class="py-2 px-2.5 text-right">
+            <button type="button" data-save-campaign="${r.id}" class="save-campaign-btn px-3 py-1 rounded-lg text-[11px] font-bold bg-royal text-white hover:bg-deepPurple transition-colors">Save</button>
+          </td>
+        </tr>
+      `).join('');
+
+      renderSimulator();
+    }
+
+    function renderSimulator() {
+      const slidersWrap = document.getElementById('simulatorSliders');
+      const keys = Object.keys(SIM_EFFICIENCY);
+
+      slidersWrap.innerHTML = keys.map(cid => {
+        const cfg = SIM_EFFICIENCY[cid];
+        const val = appState.simulatorBudgets[cid] ?? cfg.optBLR;
+        return `
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold text-deepPurple">${cfg.label}</span>
+              <div class="flex items-center gap-3 tabular-nums">
+                <span class="text-[10px] text-mutedSlate">2025: ${formatINR(cfg.base2025)}</span>
+                <span class="font-extrabold text-royal w-20 text-right">${formatINR(val)}</span>
+              </div>
+            </div>
+            <input type="range" min="0" max="120000" step="5000" value="${val}" data-sim-cid="${cid}" class="purple-slider w-full" />
+          </div>
+        `;
+      }).join('');
+
+      updateSimulatorOutputs();
+    }
+
+    function updateSimulatorOutputs() {
+      const gateFix = document.getElementById('simGateFixToggle').checked;
+      const squadViral = document.getElementById('simSquadViralToggle').checked;
+
+      let channelSpend = 0;
+      let baseVisitors = 0;
+      let clubAndRefVisitors = 0;
+
+      Object.keys(SIM_EFFICIENCY).forEach(cid => {
+        const cfg = SIM_EFFICIENCY[cid];
+        const spend = appState.simulatorBudgets[cid] || 0;
+        channelSpend += spend;
+        // Slight diminishing returns above 2x 2025 spend so projections stay realistic
+        const ratio = cfg.base2025 > 0 ? spend / cfg.base2025 : 1;
+        const dimFactor = ratio > 2 ? 1 - Math.min(0.18, (ratio - 2) * 0.06) : 1;
+        const estVis = (spend / 1000) * cfg.visPer1K * dimFactor;
+        baseVisitors += estVis;
+        if (cid === 'C01' || cid === 'C04' || cid === 'C05') clubAndRefVisitors += estVis;
+      });
+
+      const opsCost = gateFix ? 25000 : 0;
+      const totalSpend = channelSpend + opsCost;
+      const gateLift = gateFix ? (baseVisitors * 0.075 + 60) : 0;
+      const viralLift = squadViral ? (clubAndRefVisitors * 0.16) : 0;
+      const walkIns = 140;
+      const projectedVisitors = Math.min(4500, Math.round(baseVisitors + gateLift + viralLift + walkIns));
+
+      const projCac = projectedVisitors > 0 ? totalSpend / projectedVisitors : 0;
+      const projNsm = totalSpend > 0 ? projectedVisitors / (totalSpend / 1000) : 0;
+      const delta2025 = projectedVisitors - 2050;
+
+      const capPill = document.getElementById('simBudgetCapPill');
+      capPill.textContent = `${formatINR(totalSpend)} / ₹3.0L`;
+      capPill.className = totalSpend > 300000
+        ? 'px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-deepPurple text-white tabular-nums'
+        : 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-lavenderSoft text-deepPurple border border-lavenderBorder tabular-nums';
+
+      document.getElementById('simProjVisitors').textContent = projectedVisitors.toLocaleString('en-IN');
+      document.getElementById('simVs2025Delta').textContent = `${delta2025 >= 0 ? '+' : ''}${delta2025.toLocaleString('en-IN')} vs 2025 (2,050)`;
+      document.getElementById('simProjCac').textContent = `₹${projCac.toFixed(1)}`;
+      document.getElementById('simProjNsm').textContent = `${projNsm.toFixed(1)} vis / ₹1K`;
+
+      const basePct = Math.round((projectedVisitors / 3200) * 100);
+      const stretchPct = Math.round((projectedVisitors / 4000) * 100);
+      const capPct = Math.round((projectedVisitors / 4500) * 100);
+
+      document.getElementById('simBasePct').textContent = `${basePct}%`;
+      document.getElementById('simBaseBar').style.width = `${Math.min(100, basePct)}%`;
+      document.getElementById('simStretchPct').textContent = `${stretchPct}%`;
+      document.getElementById('simStretchBar').style.width = `${Math.min(100, stretchPct)}%`;
+      document.getElementById('simCapPct').textContent = `${capPct}%`;
+      document.getElementById('simCapBar').style.width = `${Math.min(100, capPct)}%`;
+    }
+
+    function renderTasksTab() {
+      const tasks = appState.tasks;
+      const backlog = tasks.filter(t => t.status === 'Backlog').length;
+      const progress = tasks.filter(t => t.status === 'In Progress').length;
+      const done = tasks.filter(t => t.status === 'Done').length;
+      const aiCount = tasks.filter(t => t.source === 'AI Copilot').length;
+
+      document.getElementById('navTaskCount').textContent = tasks.length;
+      document.getElementById('taskKpiTotal').textContent = tasks.length;
+      document.getElementById('taskKpiBacklog').textContent = backlog;
+      document.getElementById('taskKpiProgress').textContent = progress;
+      document.getElementById('taskKpiDone').textContent = done;
+      document.getElementById('taskKpiAi').textContent = aiCount;
+
+      // Update campaign select inside New Task modal
+      const campSelect = document.getElementById('taskCampaignSelect');
+      const currentCampaignIds = Object.keys(appState.snapshots[appState.selectedDate] || {});
+      campSelect.innerHTML = currentCampaignIds.map(id => {
+        const name = appState.campaignMeta[id]?.name || id;
+        return `<option value="${id}">${id} — ${name}</option>`;
+      }).join('');
+
+      const filtered = tasks.filter(t => {
+        if (appState.taskFilter === 'All') return true;
+        if (appState.taskFilter === 'AI Copilot') return t.source === 'AI Copilot';
+        return t.status === appState.taskFilter;
+      });
+
+      const tbody = document.getElementById('taskTableBody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-mutedSlate">No tasks match the "${appState.taskFilter}" filter.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(t => `
+        <tr class="hover:bg-lavenderBg/50 transition-colors">
+          <td class="py-2.5 px-3 font-semibold text-deepPurple max-w-xs">${t.title}</td>
+          <td class="py-2.5 px-2.5 whitespace-nowrap"><span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-lavenderBg text-royal border border-lavenderBorder">${t.campaignId}</span></td>
+          <td class="py-2.5 px-2.5 whitespace-nowrap text-charcoal">${t.owner}</td>
+          <td class="py-2.5 px-2.5 whitespace-nowrap tabular-nums text-mutedSlate">${t.deadline}</td>
+          <td class="py-2.5 px-2.5 text-center">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${t.priority === 'P0' ? 'bg-deepPurple text-white' : t.priority === 'P1' ? 'bg-lavenderSoft text-deepPurple border border-lavenderBorder' : 'bg-white text-mutedSlate border border-lavenderBorder'}">${t.priority}</span>
+          </td>
+          <td class="py-2.5 px-2.5 text-[11px] text-charcoal max-w-[180px]">${t.impact}</td>
+          <td class="py-2.5 px-2.5 whitespace-nowrap">
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${t.source === 'AI Copilot' ? 'bg-royal text-white' : 'bg-lavenderBg text-mutedSlate border border-lavenderBorder'}">
+              ${t.source === 'AI Copilot' ? '<i data-lucide="sparkles" class="w-2.5 h-2.5"></i>' : ''}
+              ${t.source}
+            </span>
+          </td>
+          <td class="py-2.5 px-2.5">
+            <select data-task-status="${t.id}" class="rounded-lg border border-lavenderBorder bg-white px-2 py-1 text-[11px] font-bold text-deepPurple focus:outline-none focus:border-royal">
+              <option value="Backlog" ${t.status === 'Backlog' ? 'selected' : ''}>Backlog</option>
+              <option value="In Progress" ${t.status === 'In Progress' ? 'selected' : ''}>In Progress</option>
+              <option value="Done" ${t.status === 'Done' ? 'selected' : ''}>Done</option>
+            </select>
+          </td>
+          <td class="py-2.5 px-2.5 text-right">
+            <button type="button" data-delete-task="${t.id}" class="p-1 rounded-lg text-mutedSlate hover:text-deepPurple hover:bg-lavenderSoft transition-colors" title="Delete task">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function updateCopilotContextStrip(analytics) {
+      const el = document.getElementById('copilotContextStrip');
+      if (!el) return;
+      el.textContent = `Live: ${analytics.dateStr} IST • ${analytics.rows.length} rows • ${appState.tasks.length} tasks${appState.isModified ? ' • Edited' : ''}`;
+    }
+
+    function renderAll() {
+      const analytics = computeSnapshotAnalytics();
+      renderOverviewTab(analytics);
+      renderCampaignManagerTab(analytics);
+      renderTasksTab();
+      updateCopilotContextStrip(analytics);
+      lucide.createIcons();
+    }
+
+    /* =========================================================================
+       6. EMBEDDED AI GROWTH ANALYST (GEMINI API + DETERMINISTIC GROUNDED ENGINE)
+       ========================================================================= */
+    function buildLiveContextPayload() {
+      const live = computeSnapshotAnalytics(appState.selectedDate);
+      const apr13 = computeSnapshotAnalytics('2025-04-13');
+      const apr20 = computeSnapshotAnalytics('2025-04-20');
+      const mar01 = computeSnapshotAnalytics('2025-03-01');
+
+      return {
+        asOfDateIST: live.dateStr,
+        hasUserEdits: appState.isModified,
+        activeBenchmark: live.plan,
+        liveTotals: {
+          spendINR: live.totals.spend,
+          identifiedExternal: live.totals.identified,
+          registrations: live.totals.registrations,
+          confirmed: live.totals.confirmed,
+          cancelled: live.totals.cancelled,
+          cancelRatePct: Number(live.totals.blendedCancelRate.toFixed(2)),
+          waitlisted: live.totals.waitlisted,
+          verifiedExternalVisitors: live.totals.visitors,
+          walkInVisitors: live.totals.walkInVisitors,
+          campaignShowUpPct: Number(live.totals.blendedShowUp.toFixed(2)),
+          blendedCAC: Number(live.totals.blendedCac.toFixed(2)),
+          campaignCAC: Number(live.totals.campaignCac.toFixed(2)),
+          northStarVisitorsPer1K: Number(live.totals.nsm.toFixed(2)),
+          isPreFest: live.totals.isPreFest,
+          projectedVisitorsAssumption: live.totals.projectedVisitors
+        },
+        liveCampaigns: live.rows.map(r => ({
+          id: r.id, name: r.name, owner: r.owner, status: r.status,
+          spend: r.spend, identified: r.identified, registrations: r.registrations,
+          confirmed: r.confirmed, cancelled: r.cancelled, cancelRatePct: Number(r.cancelRate.toFixed(1)),
+          brochureDownloads: r.brochure, brochureRatePct: Number(r.brochureRate.toFixed(1)),
+          visitors: r.visitors, showUpPct: Number(r.showUpRate.toFixed(1)),
+          cacPerVisitor: r.cacPerVis !== null ? Number(r.cacPerVis.toFixed(2)) : null,
+          costPerConfirmed: isFinite(r.costPerConf) ? Number(r.costPerConf.toFixed(2)) : null,
+          thresholdDecision: r.decision,
+          decisionReason: r.reasons.join('; '),
+          formAbandoners: r.form_abandoners,
+          gateLeaks: r.gate_denied_only + r.gate_pending
+        })),
+        liveOwners: live.owners.map(o => ({
+          owner: o.owner, campaigns: o.campaigns, spend: o.spend, confirmed: o.confirmed,
+          visitors: o.visitors, blendedCAC: o.cac ? Number(o.cac.toFixed(2)) : null,
+          showUpPct: Number(o.showUp.toFixed(1)), brochureRatePct: Number(o.brochureRate.toFixed(1)),
+          openTasks: o.taskCount
+        })),
+        referenceSnapshots: {
+          apr13NetSpend: apr13.totals.spend,
+          apr20NetSpend: apr20.totals.spend,
+          postEventCreditsINR: apr13.totals.spend - apr20.totals.spend,
+          mar01StoppedChannels: mar01.campaignRows.filter(r => r.decision === 'STOP').map(r => ({
+            id: r.id, name: r.name, costPerConf: Math.round(r.costPerConf), cancelRatePct: Number(r.cancelRate.toFixed(1)), brochureRatePct: Number(r.brochureRate.toFixed(1))
+          }))
+        },
+        tasks: appState.tasks,
+        verifiedForensicAudit: {
+          duplicatesRemoved: '26 total (2 Daily Marketing: AD-C01-0228 & AD-C03-0213 with ₹0 spend impact; 4 Registration History; 20 Check-ins)',
+          nonExternalExcluded: '60 people (40 internal, 10 staff, 10 test). Total People 3,685 -> 3,625 external; Regs 2,840 -> 2,800; Admitted 2,090 -> 2,050 verified external.',
+          multiScanCheckins: '3,390 raw -> 3,370 clean -> 3,250 verified external admissions -> 2,050 unique visitors (725 both days, 705 Day 1 only, 620 Day 2 only; Day 1=1,430, Day 2=1,345; 1,810 scanner-only, 165 manual-only, 75 both).',
+          vendorCredits: 'Gross debits ₹2,80,500 minus ₹6,500 across 4 credits: Apr 10 (-₹1,000 C01, -₹3,000 C02) + post-fest Apr 16 (-₹2,000 C03) & Apr 18 (-₹500 C05).',
+          behavioralIndicators: 'Brochure downloaders show up at 82.4% vs 70.6% (+11.7pp, r=0.952); question submitters 85.7%; median lead->reg lag 7.0d; reg->cancel lag 2.2d; nurture email clickers 57.0% vs 47.1% non-clickers (10.1% opt-out); 275 form abandoners; 60 confirmed C01 visitors lost at gate (30 denied-only + 30 pending-unverified).',
+          unanswerableOutOfScope: [
+            'Ticket prices or ticket revenue (NOT in dataset)',
+            'Attendee demographics: age, gender, female %, college name, city (NOT in dataset)',
+            'Tax on marketing spend (NOT modeled)',
+            'Summing daily reported_reach as unique people (MATHEMATICALLY INVALID — non-additive across days)',
+            'Proving causal uplift from observational correlations like nurture emails or brochure downloads'
+          ]
+        }
+      };
+    }
+
+    const COPILOT_SYSTEM_INSTRUCTION = `You are the embedded AI Growth Analyst & Copilot for CampusFest Bengaluru (RISA Growth APM Challenge A: Attendee Growth).
+STRICT RULES:
+1. Ground every single number strictly in the LIVE APPLICATION STATE JSON provided in each turn (reflecting the currently selected IST snapshot date and any live edits the user made in Tab 2 or Tab 3). Never invent or hallucinate metrics.
+2. Always separate **Observed Data** from **Assumptions / Projections** clearly.
+3. HONEST UNCERTAINTY & REFUSALS: If asked about ticket revenue/prices, attendee demographics (gender, female %, age, college name, city), tax on spend, summing daily reported_reach across days as unique people, or causal proof from observational links, EXPLICITLY state that the dataset cannot answer that and explain why.
+4. Be concise, crisp, and executive (bullet points, bold key figures, ₹ INR formatting).
+5. ACTION EXECUTION: When the user asks for recommendations, diagnosis with next steps, reallocation, pausing a campaign, or creating a task, include ONE structured JSON action block at the very end wrapped in exact delimiters:
+<<<ACTION_JSON>>>
+{
+  "summary": "Short 1-line label for the action card",
+  "rationale": "Exact data-backed reason",
+  "operations": [
+    { "type": "create_task", "title": "...", "campaignId": "C02", "owner": "Arjun Verma", "deadline": "2025-04-05", "priority": "P0", "impact": "..." },
+    { "type": "update_campaign", "campaignId": "C02", "status": "Paused", "spendDelta": -20000 }
+  ]
+}
+<<<END_ACTION_JSON>>>
+Valid operation types are strictly "create_task" and "update_campaign" (fields: campaignId, status, owner, spend, spendDelta). Only emit <<<ACTION_JSON>>> when an actionable intervention makes sense—never emit an action card when refusing an unanswerable question.`;
+
+    async function fetchGeminiWithBackoff(userText, liveContext) {
+      const apiKey = "";
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      // Build multi-turn contents including last 6 turns + fresh live state snapshot
+      const recentTurns = appState.chatHistory.slice(-6).map(m => ({
+        role: m.role === 'user' ? 'user' : 'model',
+        parts: [{ text: m.rawText }]
+      }));
+
+      const currentTurnPrompt = `[LIVE_STATE_JSON]\n${JSON.stringify(liveContext)}\n[/LIVE_STATE_JSON]\n\nUser Question: ${userText}`;
+      const contents = [...recentTurns, { role: 'user', parts: [{ text: currentTurnPrompt }] }];
+
+      const payload = {
+        contents,
+        systemInstruction: { parts: [{ text: COPILOT_SYSTEM_INSTRUCTION }] },
+        generationConfig: { temperature: 0.2, maxOutputTokens: 8192 }
+      };
+
+      const delays = [1000, 2000, 4000];
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        try {
+          const resp = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!resp.ok) {
+            if (attempt < delays.length && (resp.status === 429 || resp.status >= 500)) {
+              await new Promise(r => setTimeout(r, delays[attempt]));
+              continue;
+            }
+            throw new Error(`HTTP ${resp.status}`);
+          }
+          const data = await resp.json();
+          const parts = data?.candidates?.[0]?.content?.parts || [];
+          const text = parts
+            .filter(p => !p.thought && typeof p.text === 'string')
+            .map(p => p.text)
+            .join('');
+          if (!text.trim()) throw new Error('Empty candidate');
+          return text;
+        } catch (err) {
+          if (attempt < delays.length) {
+            await new Promise(r => setTimeout(r, delays[attempt]));
+            continue;
+          }
+          throw err;
+        }
+      }
+    }
+
+    /* Deterministic Grounded Analytical Engine (Fallback if Gemini API unavailable) */
+    function runDeterministicAnalyst(userText, ctx) {
+      const q = userText.toLowerCase();
+      const t = ctx.liveTotals;
+
+      // 1. Unanswerable / Out-of-Scope Guardrails
+      if (/(ticket|revenue|price|female|male|gender|age|college name|demograph|unique reach|sum.*reach|causal|prove.*cause|tax)/.test(q)) {
+        const missing = [];
+        if (/(ticket|revenue|price)/.test(q)) missing.push('• **Ticket Revenue / Pricing:** Not present in the Attendee Dataset (only marketing spend & visitor counts are tracked).');
+        if (/(female|male|gender|age|college name|demograph)/.test(q)) missing.push('• **Attendee Demographics (Gender / Age / College / City):** Not captured in the People table — only `person_id`, `person_type`, and campaign attribution exist.');
+        if (/(reach)/.test(q)) missing.push('• **Summed Unique Reach:** Daily `reported_reach` is non-additive across days (overlapping audiences), so summing it to compute unique people is mathematically invalid.');
+        if (/(causal|prove)/.test(q)) missing.push('• **Causal Proof:** Observational correlations (e.g., brochure downloads at 82.4% show-up or nurture clickers at 57.0% reg) are strong leading indicators, not randomized causal proof.');
+        if (/(tax)/.test(q)) missing.push('• **Tax Modeling:** Marketing spend records do not separate GST/taxes.');
+
+        return `**Cannot Answer From Available Data (Uncertainty Guardrail)**\n\nBased on the audited **CampusFest 2025** schema (as of **${ctx.asOfDateIST} IST**), the dataset does not support one or more parts of your question:\n${missing.join('\n')}\n\n**What the live data DOES verify right now:**\n• Unique Verified External Visitors: **${t.verifiedExternalVisitors.toLocaleString('en-IN')}** (on **${formatINR(t.spendINR)}** net spend)\n• Blended CAC: **₹${t.blendedCAC.toFixed(1)}** | North Star: **${t.northStarVisitorsPer1K.toFixed(2)} visitors / ₹1K**\n\nLet me know if you'd like to analyze channel efficiency, owner rankings, or budget reallocation using verified columns instead.`;
+      }
+
+      // 2. Compare Apr 13 vs Apr 20 Spend
+      if ((q.includes('apr 13') || q.includes('april 13')) && (q.includes('apr 20') || q.includes('april 20'))) {
+        const s13 = ctx.referenceSnapshots.apr13NetSpend;
+        const s20 = ctx.referenceSnapshots.apr20NetSpend;
+        const diff = s13 - s20;
+        return `**Observed Data — Point-in-Time Net Spend Comparison (IST Cutoffs)**\n\n• **As of Apr 13, 2025 (Festival Close):** **${formatINR(s13)}** net spend\n• **As of Apr 20, 2025 (Final Ledger):** **${formatINR(s20)}** net spend\n• **Exact Difference:** **${formatINR(diff)}** lower on Apr 20\n\n**Why this happens (Post-Event Vendor Credits):**\n• Gross marketing debits totaled **₹2,80,500**, reduced by **₹4,000** in pre-festival Apr 10 credits (-₹1,000 C01, -₹3,000 C02) → **₹2,76,500** at close on Apr 13.\n• Two vendor credits posted *after* the festival closed: **Apr 16 (-₹2,000 on C03 Creator Partners)** and **Apr 18 (-₹500 on C05 Student Referrals)**, bringing final net spend to **₹2,74,000**.\n• Enforcing IST end-of-day snapshots prevents future accounting credits from leaking backward into festival-day CAC.`;
+      }
+
+      // 3. Data Hygiene & Gate Leaks
+      if (/(hygiene|duplicate|gate|leak|audit|staff|test|scan)/.test(q)) {
+        const f = ctx.verifiedForensicAudit;
+        const actionJson = {
+          summary: 'Plug 60 C01 gate leaks with offline QR cache & fast lane',
+          rationale: 'Observed data shows 30 denied-only + 30 pending-unverified confirmed C01 visitors never converted to verified check-ins.',
+          operations: [
+            { type: 'create_task', title: 'Run 500-scan offline QR stress test & deploy C01 fast-track desk', campaignId: 'C01', owner: 'Meera Iyer', deadline: '2025-04-09', priority: 'P0', impact: 'Recovers up to 60 confirmed attendees at gate' }
+          ]
+        };
+        return `**Forensic Data Hygiene & Gate Leak Audit (Observed 2025 Data)**\n\n• **Import Duplicates Removed:** ${f.duplicatesRemoved}\n• **Non-External Filtered Out:** ${f.nonExternalExcluded}\n• **Multi-Scan Check-in Deduplication:** ${f.multiScanCheckins}\n• **Vendor Credits:** ${f.vendorCredits}\n• **Operational Gate Leaks:** **60 confirmed external registrants** reached the venue under **C01 (Campus Ambassadors)** but were never verified (**30 denied-only** + **30 pending-unverified**).\n\n**Recommended Action (Assumption):** Pre-fest offline QR caching and a dedicated ambassador check-in desk can recover the majority of those 60 lost visitors.\n<<<ACTION_JSON>>>\n${JSON.stringify(actionJson)}\n<<<END_ACTION_JSON>>>`;
+      }
+
+      // 4. Rank Owners by Live CAC & Show-Up
+      if (/(owner|meera|arjun|nisha|dev)/.test(q)) {
+        const lines = ctx.liveOwners.map((o, i) =>
+          `${i + 1}. **${o.owner}** (${o.campaigns.join(', ')}): Spend **${formatINR(o.spend)}** • ${t.isPreFest ? `Confirmed **${o.confirmed}** • Brochure **${o.brochureRatePct}%**` : `Visitors **${o.visitors}** • Live CAC **${o.blendedCAC ? '₹' + o.blendedCAC.toFixed(1) : '—'}** • Show-Up **${o.showUpPct}%**`} • Open Tasks: ${o.openTasks}`
+        ).join('\n');
+        return `**Live Owner Performance Ranking (As of ${ctx.asOfDateIST} IST${ctx.hasUserEdits ? ' — Includes Your Live Edits' : ''})**\n\n${lines}\n\n**Key Diagnostic Insight (Observed Data):**\n• **Dev Malhotra (C05)** and **Meera Iyer (C01, C04)** lead efficiency because community & institutional cohorts convert at 81%–92% show-up.\n• **Arjun Verma's** blended CAC is dragged up by **C02 Paid Social** despite strong performance on **C06 Organic Search**; **Nisha Rao's** CAC is pulled up by **C03 Creators** despite strong **C07 Community Groups**.`;
+      }
+
+      // 5. Specific Campaign Query (e.g., C01..C08)
+      const campMatch = q.match(/\b(c0[1-9]|c1[0-9]|walk_in)\b/i);
+      if (campMatch) {
+        const cid = campMatch[1].toUpperCase();
+        const c = ctx.liveCampaigns.find(x => x.id === cid);
+        if (c) {
+          const actionBlock = c.thresholdDecision === 'STOP' ? `\n<<<ACTION_JSON>>>\n${JSON.stringify({
+            summary: `Pause ${c.id} (${c.name}) & reallocate ₹20,000 to C04 Clubs`,
+            rationale: `${c.id} breached STOP thresholds (${c.decisionReason}). Shifting ₹20K to C04 targets ~248 incremental visitors at ₹81 CAC.`,
+            operations: [
+              { type: 'update_campaign', campaignId: c.id, status: 'Paused', spendDelta: -20000 },
+              { type: 'update_campaign', campaignId: 'C04', status: 'Scaling', spendDelta: 20000 },
+              { type: 'create_task', title: `Pause ${c.id} cold spend & shift ₹20K to C04 College Partnerships`, campaignId: c.id, owner: c.owner, deadline: '2025-04-04', priority: 'P0', impact: 'Stops ₹140+/conf burn; adds ~240 visitors' }
+            ]
+          })}\n<<<END_ACTION_JSON>>>` : '';
+
+          return `**Live Campaign Deep Dive: ${c.id} — ${c.name} (${ctx.asOfDateIST} IST)**\n\n• **Owner & Status:** ${c.owner} (${c.status}) | Decision Engine: **${c.thresholdDecision}**\n• **Observed Funnel:** Spend **${formatINR(c.spend)}** → **${c.identified}** Leads → **${c.registrations}** Regs → **${c.confirmed}** Confirmed (${c.cancelRatePct}% cancel) → **${c.visitors}** Verified Visitors\n• **Efficiency & Signal:** ${c.cacPerVisitor !== null ? `True CAC **₹${c.cacPerVisitor.toFixed(1)}**` : `Cost/Conf **₹${c.costPerConfirmed ?? '—'}**`} | Show-Up **${c.showUpPct}%** | Brochure DL **${c.brochureRatePct}%**\n• **Threshold Trigger:** ${c.decisionReason}${actionBlock}`;
+        }
+      }
+
+      // 6. Default Comprehensive Bottleneck Diagnosis & Action Proposal
+      const stopRows = ctx.liveCampaigns.filter(r => r.thresholdDecision === 'STOP');
+      const scaleRows = ctx.liveCampaigns.filter(r => r.thresholdDecision === 'SCALE');
+      const stopSpend = stopRows.reduce((s, r) => s + r.spend, 0);
+      const stopSpendShare = t.spendINR > 0 ? ((stopSpend / t.spendINR) * 100).toFixed(1) : '0.0';
+
+      const topStop = stopRows[0];
+      const topScale = scaleRows.sort((a, b) => (a.cacPerVisitor ?? a.costPerConfirmed ?? 999) - (b.cacPerVisitor ?? b.costPerConfirmed ?? 999))[0];
+
+      let actionText = '';
+      if (topStop && topScale) {
+        const shiftAmt = Math.min(20000, Math.max(5000, Math.round(topStop.spend * 0.25 / 1000) * 1000));
+        actionText = `\n<<<ACTION_JSON>>>\n${JSON.stringify({
+          summary: `Pause ${topStop.id} (${topStop.name}) & reallocate ${formatINR(shiftAmt)} to ${topScale.id}`,
+          rationale: `${topStop.id} triggered STOP (${topStop.decisionReason}), while ${topScale.id} is in SCALE tier (${topScale.decisionReason}).`,
+          operations: [
+            { type: 'update_campaign', campaignId: topStop.id, status: 'Paused', spendDelta: -shiftAmt },
+            { type: 'update_campaign', campaignId: topScale.id, status: 'Scaling', spendDelta: shiftAmt },
+            {
+              type: 'create_task',
+              title: `Reallocate ${formatINR(shiftAmt)} from ${topStop.id} (${topStop.name}) to ${topScale.id} (${topScale.name})`,
+              campaignId: topScale.id,
+              owner: topScale.owner,
+              deadline: '2025-04-05',
+              priority: 'P0',
+              impact: `Cuts ${topStop.id} high-CAC burn & accelerates ${topScale.id} high-show-up volume`
+            }
+          ]
+        })}\n<<<END_ACTION_JSON>>>`;
+      }
+
+      const stopSummary = stopRows.length > 0
+        ? stopRows.map(r => `• **${r.id} (${r.name}):** ${formatINR(r.spend)} spend • ${r.decisionReason}`).join('\n')
+        : '• None — all active channels are currently within threshold guardrails.';
+
+      const scaleSummary = scaleRows.length > 0
+        ? scaleRows.map(r => `• **${r.id} (${r.name}):** ${r.cacPerVisitor !== null ? `₹${r.cacPerVisitor.toFixed(1)} CAC` : `₹${Math.round(r.costPerConfirmed)}/conf`} • Brochure **${r.brochureRatePct}%**`).join('\n')
+        : '• No channel has crossed into the SCALE tier yet in this snapshot.';
+
+      return `**Live Bottleneck Diagnosis (As of ${ctx.asOfDateIST} IST${ctx.hasUserEdits ? ' • Live Edits Active' : ''})**\n\n**Observed Totals:** ${formatINR(t.spendINR)} net spend → **${t.confirmed.toLocaleString('en-IN')}** confirmed (${t.cancelRatePct}% cancel) → **${t.verifiedExternalVisitors.toLocaleString('en-IN')}** verified external visitors (**${t.northStarVisitorsPer1K.toFixed(2)} vis/₹1K**).\n\n**STOP-Tier Bottlenecks (${stopSpendShare}% of spend = ${formatINR(stopSpend)}):**\n${stopSummary}\n\n**SCALE-Tier Winners:**\n${scaleSummary}\n\n**Recommendation (Assumption):** Reallocating cold spend from STOP channels into SCALE community/club channels + fixing C01's 60 gate leaks is the fastest lever to hit the 3,200 Base / 4,000 Stretch target within ₹3.0L.${actionText}`;
+    }
+
+    function parseAssistantResponse(rawText) {
+      const startTag = '<<<ACTION_JSON>>>';
+      const endTag = '<<<END_ACTION_JSON>>>';
+      const startIdx = rawText.indexOf(startTag);
+      const endIdx = rawText.indexOf(endTag);
+      if (startIdx !== -1 && endIdx !== -1 && endIdx > startIdx) {
+        const cleanText = (rawText.slice(0, startIdx) + rawText.slice(endIdx + endTag.length)).trim();
+        const jsonStr = rawText.slice(startIdx + startTag.length, endIdx).trim();
+        try {
+          const action = JSON.parse(jsonStr);
+          return { text: cleanText, action };
+        } catch (e) {
+          return { text: cleanText, action: null };
+        }
+      }
+      return { text: rawText.trim(), action: null };
+    }
+
+    /* Safe Markdown renderer for chat bubbles (headings, bullets, numbered lists, bold, italic, code) */
+    function formatChatMarkdown(text) {
+      const escaped = text
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+
+      const inlineFormat = (line) => line
+        .replace(/\*\*(.+?)\*\*/g, '<strong class="font-bold text-deepPurple">$1</strong>')
+        .replace(/(^|[^*])\*([^*]+?)\*/g, '$1<em class="italic">$2</em>')
+        .replace(/`([^`]+)`/g, '<code class="px-1 py-0.5 rounded bg-lavenderSoft text-deepPurple text-[10px] font-semibold">$1</code>');
+
+      const lines = escaped.split('\n');
+      const html = [];
+
+      for (const rawLine of lines) {
+        const line = rawLine.trim();
+        if (!line) {
+          html.push('<div class="h-1.5"></div>');
+          continue;
+        }
+        const hMatch = line.match(/^#{1,4}\s+(.+)$/);
+        if (hMatch) {
+          html.push(`<div class="font-extrabold text-deepPurple text-[11px] uppercase tracking-wide mt-2 mb-0.5">${inlineFormat(hMatch[1])}</div>`);
+          continue;
+        }
+        const bMatch = line.match(/^(?:\*|-|•)\s+(.+)$/);
+        if (bMatch) {
+          html.push(`<div class="flex items-start gap-1.5 pl-1 my-0.5"><span class="text-royal font-bold leading-relaxed">•</span><span class="flex-1">${inlineFormat(bMatch[1])}</span></div>`);
+          continue;
+        }
+        const nMatch = line.match(/^(\d+\.)\s+(.+)$/);
+        if (nMatch) {
+          html.push(`<div class="flex items-start gap-1.5 pl-1 my-0.5"><span class="text-royal font-bold tabular-nums">${nMatch[1]}</span><span class="flex-1">${inlineFormat(nMatch[2])}</span></div>`);
+          continue;
+        }
+        html.push(`<div class="my-0.5">${inlineFormat(line)}</div>`);
+      }
+
+      return html.join('');
+    }
+
+    function appendChatMessage(role, rawText, actionObj = null, engineTag = '') {
+      const container = document.getElementById('chatMessages');
+      const msgDiv = document.createElement('div');
+      msgDiv.className = role === 'user' ? 'flex justify-end' : 'flex flex-col items-start gap-2';
+
+      if (role === 'user') {
+        msgDiv.innerHTML = `
+          <div class="max-w-[88%] rounded-2xl rounded-br-sm bg-royal text-white px-3.5 py-2.5 text-xs leading-relaxed shadow-xs">
+            ${rawText.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}
+          </div>
+        `;
+      } else {
+        let actionHtml = '';
+        if (actionObj && Array.isArray(actionObj.operations) && actionObj.operations.length > 0) {
+          const actionId = 'ACT-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
+          appState.pendingActions[actionId] = { payload: actionObj, applied: false };
+          const opsSummary = actionObj.operations.map(op => {
+            if (op.type === 'create_task') {
+              return `<li>• <strong>Create Task:</strong> ${op.title} (${op.owner}, ${op.priority || 'P1'})</li>`;
+            }
+            if (op.type === 'update_campaign') {
+              const bits = [];
+              if (op.status) bits.push(`Status → ${op.status}`);
+              if (typeof op.spendDelta === 'number') bits.push(`Spend ${op.spendDelta >= 0 ? '+' : ''}${formatINR(op.spendDelta)}`);
+              if (typeof op.spend === 'number') bits.push(`Spend → ${formatINR(op.spend)}`);
+              return `<li>• <strong>Update ${op.campaignId}:</strong> ${bits.join(', ')}</li>`;
+            }
+            return '';
+          }).join('');
+
+          actionHtml = `
+            <div id="card-${actionId}" class="w-full rounded-xl bg-lavenderSoft border border-royal/30 p-3 text-xs space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-royal flex items-center gap-1">
+                  <i data-lucide="zap" class="w-3 h-3"></i> Proposed Action — Confirm to Execute
+                </span>
+              </div>
+              <div class="font-bold text-deepPurple">${actionObj.summary || 'Execute Recommended Action'}</div>
+              <p class="text-[11px] text-charcoal leading-snug">${actionObj.rationale || ''}</p>
+              <ul class="text-[11px] text-deepPurple space-y-0.5 bg-white/80 rounded-lg p-2 border border-lavenderBorder">
+                ${opsSummary}
+              </ul>
+              <div class="flex items-center gap-2 pt-1" id="btns-${actionId}">
+                <button type="button" data-confirm-action="${actionId}" class="flex-1 px-3 py-1.5 rounded-lg text-[11px] font-bold bg-royal text-white hover:bg-deepPurple transition-colors">
+                  Confirm &amp; Apply
+                </button>
+                <button type="button" data-dismiss-action="${actionId}" class="px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-white text-mutedSlate border border-lavenderBorder hover:text-deepPurple">
+                  Dismiss
+                </button>
+              </div>
+            </div>
+          `;
+        }
+
+        msgDiv.innerHTML = `
+          <div class="max-w-[96%] rounded-2xl rounded-bl-sm bg-lavenderBg border border-lavenderBorder px-3.5 py-2.5 text-xs leading-relaxed text-charcoal">
+            ${formatChatMarkdown(rawText)}
+            ${engineTag ? `<div class="mt-2 pt-1.5 border-t border-lavenderBorder/60 text-[9px] font-semibold text-mutedSlate flex items-center justify-between"><span>${engineTag}</span><span>As-of ${appState.selectedDate} IST</span></div>` : ''}
+          </div>
+          ${actionHtml}
+        `;
+      }
+
+      container.appendChild(msgDiv);
+      container.scrollTop = container.scrollHeight;
+      lucide.createIcons();
+    }
+
+    async function handleCopilotQuery(userText) {
+      const trimmed = userText.trim();
+      if (!trimmed) return;
+
+      // Ensure Copilot panel is open
+      setCopilotOpen(true);
+
+      appendChatMessage('user', trimmed);
+      appState.chatHistory.push({ role: 'user', rawText: trimmed });
+
+      // Show typing indicator
+      const container = document.getElementById('chatMessages');
+      const loaderId = 'loader-' + Date.now();
+      const loader = document.createElement('div');
+      loader.id = loaderId;
+      loader.className = 'flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-lavenderBg border border-lavenderBorder text-xs text-royal w-fit';
+      loader.innerHTML = `<i data-lucide="sparkles" class="w-3.5 h-3.5"></i><span class="font-semibold">Analyzing live DB</span><span class="dot-pulse font-extrabold"><span>.</span><span>.</span><span>.</span></span>`;
+      container.appendChild(loader);
+      container.scrollTop = container.scrollHeight;
+      lucide.createIcons();
+
+      const liveContext = buildLiveContextPayload();
+      let rawResponse = '';
+      let engineLabel = 'Gemini 3 Flash • Grounded on Live State';
+
+      try {
+        rawResponse = await fetchGeminiWithBackoff(trimmed, liveContext);
+      } catch (err) {
+        rawResponse = runDeterministicAnalyst(trimmed, liveContext);
+        engineLabel = 'Grounded Deterministic Engine • Live State';
+      }
+
+      document.getElementById(loaderId)?.remove();
+
+      const { text, action } = parseAssistantResponse(rawResponse);
+      appState.chatHistory.push({ role: 'model', rawText: text });
+      appendChatMessage('model', text, action, engineLabel);
+    }
+
+    function executeConfirmedAction(actionId) {
+      const record = appState.pendingActions[actionId];
+      if (!record || record.applied) return;
+
+      const ops = record.payload.operations || [];
+      const appliedLogs = [];
+
+      ops.forEach(op => {
+        if (op.type === 'create_task') {
+          const newTask = {
+            id: 'T-' + Math.floor(200 + Math.random() * 800),
+            title: op.title || 'AI Recommended Growth Action',
+            campaignId: op.campaignId || 'C04',
+            owner: op.owner || 'Meera Iyer',
+            deadline: op.deadline || '2025-04-06',
+            priority: ['P0', 'P1', 'P2'].includes(op.priority) ? op.priority : 'P0',
+            status: 'Backlog',
+            impact: op.impact || 'Data-backed efficiency gain',
+            source: 'AI Copilot'
+          };
+          appState.tasks.unshift(newTask);
+          appliedLogs.push(`Created task "${newTask.title}" (${newTask.owner})`);
+        } else if (op.type === 'update_campaign') {
+          const cid = op.campaignId;
+          const snap = appState.snapshots[appState.selectedDate];
+          if (cid && snap && snap[cid]) {
+            if (op.status && appState.campaignMeta[cid]) {
+              appState.campaignMeta[cid].status = op.status;
+            }
+            if (op.owner && appState.campaignMeta[cid]) {
+              appState.campaignMeta[cid].owner = op.owner;
+            }
+            if (typeof op.spendDelta === 'number') {
+              snap[cid][0] = Math.max(0, snap[cid][0] + op.spendDelta);
+            } else if (typeof op.spend === 'number') {
+              snap[cid][0] = Math.max(0, op.spend);
+            }
+            appliedLogs.push(`Updated ${cid} (Spend: ${formatINR(snap[cid][0])}, Status: ${appState.campaignMeta[cid]?.status})`);
+          }
+        }
+      });
+
+      record.applied = true;
+      appState.isModified = true;
+
+      const btnsWrap = document.getElementById(`btns-${actionId}`);
+      if (btnsWrap) {
+        btnsWrap.innerHTML = `<div class="w-full text-center py-1 rounded-lg bg-royal text-white text-[11px] font-bold">Confirmed &amp; Applied ✓</div>`;
+      }
+
+      renderAll();
+      persistState();
+      showToast('AI action executed & charts updated!');
+      appendChatMessage('model', `**Action Confirmed & Persisted (${appState.selectedDate} IST)**\n${appliedLogs.map(l => `• ${l}`).join('\n')}\n\nAll funnel charts, campaign thresholds, and Tab 3 tasks are now updated live.`, null, 'Execution Confirmed');
+    }
+
+    /* =========================================================================
+       7. UI HELPERS (TOASTS, MODALS, COPILOT DRAWER)
+       ========================================================================= */
+    function showToast(msg) {
+      const wrap = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      el.className = 'pointer-events-auto bg-deepPurple text-white px-4 py-2.5 rounded-xl text-xs font-semibold shadow-lg flex items-center gap-2 border border-royal';
+      el.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4 text-fadedPurple"></i><span>${msg}</span>`;
+      wrap.appendChild(el);
+      lucide.createIcons();
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 2800);
+    }
+
+    function openModal(id) {
+      const m = document.getElementById(id);
+      if (!m) return;
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      if (!m) return;
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function setCopilotOpen(open) {
+      appState.copilotOpen = open;
+      const panel = document.getElementById('copilotPanel');
+      if (open) {
+        panel.classList.remove('hidden', 'translate-x-full');
+        panel.classList.add('flex', 'translate-x-0');
+      } else {
+        panel.classList.add('translate-x-full', 'hidden');
+        panel.classList.remove('flex', 'translate-x-0');
+      }
+      // Re-render charts cleanly after width change
+      setTimeout(() => {
+        if (funnelChartInstance) funnelChartInstance.resize();
+        if (scatterChartInstance) scatterChartInstance.resize();
+      }, 220);
+    }
+
+    function initWelcomeChat() {
+      const container = document.getElementById('chatMessages');
+      container.innerHTML = '';
+      appState.chatHistory = [];
+      appendChatMessage(
+        'model',
+        `**CampusFest Bengaluru Growth Copilot ready.**\n\nI'm wired directly to your live, deduplicated IST dataset (**2,050** verified external visitors on **₹2,74,000** net spend as of Apr 20), your Tab 2 campaign edits, and your Tab 3 tasks.\n\nTry a test prompt below — including edits, date comparisons, confirmable actions, or an **unanswerable** question to test my uncertainty guardrails.`,
+        null,
+        'Grounded on Live State'
+      );
+    }
+
+    /* =========================================================================
+       8. EVENT LISTENERS
+       ========================================================================= */
+    function bindEvents() {
+      // Tab switching
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.tab;
+          appState.activeTab = target;
+          document.querySelectorAll('.tab-btn').forEach(b => {
+            if (b.dataset.tab === target) {
+              b.className = 'tab-btn active-tab inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-colors bg-royal text-white';
+            } else {
+              b.className = 'tab-btn inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors bg-lavenderBg text-deepPurple border border-lavenderBorder hover:bg-lavenderSoft';
+            }
+          });
+          document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+          document.getElementById(`tab-${target}`).classList.remove('hidden');
+          if (target === 'overview') renderAll();
+        });
+      });
+
+      // Snapshot Date Selector
+      document.getElementById('snapshotSelect').addEventListener('change', (e) => {
+        appState.selectedDate = e.target.value;
+        renderAll();
+        persistState();
+        showToast(`Switched to IST snapshot: ${appState.selectedDate}`);
+      });
+
+      // Benchmark Toggle
+      document.getElementById('benchmarkToggleBtn').addEventListener('click', () => {
+        appState.benchmarkMode = appState.benchmarkMode === 'historical' ? 'bengaluru' : 'historical';
+        renderAll();
+        showToast(appState.benchmarkMode === 'bengaluru' ? 'Comparing vs Bengaluru Strategy (3,200 Base / 4,000 Stretch)' : 'Comparing vs CampusFest 2025 Plan');
+      });
+
+      // Scatter Mode Toggle
+      document.getElementById('scatterModeBrochure').addEventListener('click', () => {
+        appState.scatterMode = 'brochure';
+        document.getElementById('scatterModeBrochure').className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-royal text-white transition-colors';
+        document.getElementById('scatterModeCac').className = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold text-deepPurple hover:bg-lavenderSoft transition-colors';
+        renderScatterChart(computeSnapshotAnalytics());
+      });
+      document.getElementById('scatterModeCac').addEventListener('click', () => {
+        appState.scatterMode = 'cac';
+        document.getElementById('scatterModeCac').className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-royal text-white transition-colors';
+        document.getElementById('scatterModeBrochure').className = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold text-deepPurple hover:bg-lavenderSoft transition-colors';
+        renderScatterChart(computeSnapshotAnalytics());
+      });
+
+      // Copilot toggle & close
+      document.getElementById('toggleCopilotBtn').addEventListener('click', () => setCopilotOpen(!appState.copilotOpen));
+      document.getElementById('closeCopilotBtn').addEventListener('click', () => setCopilotOpen(false));
+      document.getElementById('clearChatBtn').addEventListener('click', () => initWelcomeChat());
+
+      // Modals open/close
+      document.getElementById('openHygieneBtn').addEventListener('click', () => openModal('hygieneModal'));
+      document.getElementById('openResetBtn').addEventListener('click', () => openModal('resetModal'));
+      document.getElementById('openAddCampaignBtn').addEventListener('click', () => openModal('addCampaignModal'));
+      document.getElementById('openNewTaskBtn').addEventListener('click', () => openModal('newTaskModal'));
+      document.querySelectorAll('[data-close-modal]').forEach(btn => {
+        btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+      });
+
+      // Confirm Reset
+      document.getElementById('confirmResetBtn').addEventListener('click', () => {
+        appState.snapshots = deepClone(SEED_SNAPSHOTS);
+        appState.campaignMeta = deepClone(SEED_CAMPAIGN_META);
+        appState.tasks = deepClone(SEED_TASKS);
+        appState.selectedDate = '2025-04-20';
+        appState.isModified = false;
+        document.getElementById('snapshotSelect').value = '2025-04-20';
+        closeModal('resetModal');
+        renderAll();
+        persistState();
+        initWelcomeChat();
+        showToast('Restored original audited CampusFest 2025 dataset');
+      });
+
+      // Quick Diagnose All
+      document.getElementById('quickDiagnoseAllBtn').addEventListener('click', () => {
+        handleCopilotQuery('Diagnose bottlenecks in the current snapshot and propose an action I can confirm.');
+      });
+
+      // Delegated events: Ask AI per campaign row, Save inline campaign edit, Task status/delete, Copilot confirm/dismiss
+      document.addEventListener('click', (e) => {
+        const askBtn = e.target.closest('.ask-row-ai-btn');
+        if (askBtn) {
+          const cid = askBtn.dataset.askCampaign;
+          handleCopilotQuery(`Analyze campaign ${cid} in detail using current live metrics and recommend whether to scale, change, or stop.`);
+          return;
+        }
+
+        const saveBtn = e.target.closest('.save-campaign-btn');
+        if (saveBtn) {
+          const cid = saveBtn.dataset.saveCampaign;
+          const tr = document.querySelector(`tr[data-edit-row="${cid}"]`);
+          if (!tr) return;
+          const getVal = (f) => tr.querySelector(`[data-field="${f}"]`).value;
+          const getNum = (f) => Math.max(0, Number(getVal(f)) || 0);
+
+          if (!appState.campaignMeta[cid]) {
+            appState.campaignMeta[cid] = { id: cid, name: cid, channel: 'custom', owner: getVal('owner'), status: getVal('status'), form_abandoners: 0, gate_denied_only: 0, gate_pending: 0 };
+          } else {
+            appState.campaignMeta[cid].owner = getVal('owner');
+            appState.campaignMeta[cid].status = getVal('status');
+          }
+
+          const arr = appState.snapshots[appState.selectedDate][cid];
+          arr[0] = getNum('spend');
+          arr[3] = getNum('identified');
+          arr[4] = getNum('registrations');
+          arr[5] = getNum('confirmed');
+          arr[6] = getNum('cancelled');
+          arr[8] = getNum('visitors');
+          arr[9] = getNum('brochure');
+
+          appState.isModified = true;
+          renderAll();
+          persistState();
+          showToast(`Saved ${cid} edits — dashboard & AI Copilot updated`);
+          return;
+        }
+
+        const delTaskBtn = e.target.closest('[data-delete-task]');
+        if (delTaskBtn) {
+          const tid = delTaskBtn.dataset.deleteTask;
+          appState.tasks = appState.tasks.filter(t => t.id !== tid);
+          appState.isModified = true;
+          renderAll();
+          persistState();
+          showToast('Task removed');
+          return;
+        }
+
+        const confirmActBtn = e.target.closest('[data-confirm-action]');
+        if (confirmActBtn) {
+          executeConfirmedAction(confirmActBtn.dataset.confirmAction);
+          return;
+        }
+
+        const dismissActBtn = e.target.closest('[data-dismiss-action]');
+        if (dismissActBtn) {
+          const aid = dismissActBtn.dataset.dismissAction;
+          const wrap = document.getElementById(`btns-${aid}`);
+          if (wrap) wrap.innerHTML = `<div class="w-full text-center py-1 rounded-lg bg-white text-mutedSlate border border-lavenderBorder text-[11px] font-semibold">Dismissed</div>`;
+          return;
+        }
+
+        const chip = e.target.closest('.prompt-chip');
+        if (chip) {
+          handleCopilotQuery(chip.dataset.prompt);
+          return;
+        }
+
+        const filterBtn = e.target.closest('.task-filter-btn');
+        if (filterBtn) {
+          appState.taskFilter = filterBtn.dataset.filter;
+          document.querySelectorAll('.task-filter-btn').forEach(b => {
+            b.className = b.dataset.filter === appState.taskFilter
+              ? 'task-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-royal text-white'
+              : 'task-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-lavenderBg text-deepPurple border border-lavenderBorder';
+          });
+          renderTasksTab();
+          lucide.createIcons();
+        }
+      });
+
+      // Delegated change events for task status dropdowns & simulator sliders
+      document.addEventListener('change', (e) => {
+        if (e.target.matches('[data-task-status]')) {
+          const tid = e.target.dataset.taskStatus;
+          const task = appState.tasks.find(t => t.id === tid);
+          if (task) {
+            task.status = e.target.value;
+            appState.isModified = true;
+            renderAll();
+            persistState();
+            showToast(`Task ${tid} marked "${task.status}"`);
+          }
+        }
+        if (e.target.id === 'simGateFixToggle' || e.target.id === 'simSquadViralToggle') {
+          updateSimulatorOutputs();
+        }
+      });
+
+      document.addEventListener('input', (e) => {
+        if (e.target.matches('[data-sim-cid]')) {
+          const cid = e.target.dataset.simCid;
+          appState.simulatorBudgets[cid] = Number(e.target.value);
+          // Update value label right above slider
+          const labelSpan = e.target.previousElementSibling?.querySelector('.text-royal');
+          if (labelSpan) labelSpan.textContent = formatINR(appState.simulatorBudgets[cid]);
+          updateSimulatorOutputs();
+        }
+      });
+
+      // Simulator Preset Buttons
+      document.getElementById('simPresetOptimalBtn').addEventListener('click', () => {
+        Object.keys(SIM_EFFICIENCY).forEach(cid => appState.simulatorBudgets[cid] = SIM_EFFICIENCY[cid].optBLR);
+        document.getElementById('simGateFixToggle').checked = true;
+        document.getElementById('simSquadViralToggle').checked = true;
+        renderSimulator();
+        showToast('Loaded Bengaluru Optimal ₹3.0L Mix');
+      });
+
+      document.getElementById('simPreset2025Btn').addEventListener('click', () => {
+        Object.keys(SIM_EFFICIENCY).forEach(cid => appState.simulatorBudgets[cid] = SIM_EFFICIENCY[cid].base2025);
+        document.getElementById('simGateFixToggle').checked = false;
+        document.getElementById('simSquadViralToggle').checked = false;
+        renderSimulator();
+        showToast('Loaded 2025 Historical Spend Mix');
+      });
+
+      // Convert Simulator Plan into Tasks
+      document.getElementById('applySimAsTasksBtn').addEventListener('click', () => {
+        const projVis = document.getElementById('simProjVisitors').textContent;
+        const projCac = document.getElementById('simProjCac').textContent;
+        appState.tasks.unshift({
+          id: 'T-' + Math.floor(300 + Math.random() * 699),
+          title: `Execute simulated budget split (Clubs ${formatLakhs(appState.simulatorBudgets.C04)}, Squads ${formatLakhs(appState.simulatorBudgets.C05)}, Paid capped at ${formatLakhs(appState.simulatorBudgets.C02)})`,
+          campaignId: 'C04',
+          owner: 'Meera Iyer',
+          deadline: '2025-03-18',
+          priority: 'P0',
+          status: 'Backlog',
+          impact: `Projected ${projVis} visitors @ ${projCac} CAC`,
+          source: 'Manual'
+        });
+        appState.isModified = true;
+        renderAll();
+        persistState();
+        showToast('Added simulation reallocation task to Execution Board');
+      });
+
+      // Add New Campaign Form Submit
+      document.getElementById('addCampaignForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const id = String(fd.get('id')).trim().toUpperCase().replace(/\s+/g, '_');
+        if (!id) return;
+        const name = String(fd.get('name')).trim();
+        const owner = String(fd.get('owner'));
+        const spend = Number(fd.get('spend')) || 0;
+        const identified = Number(fd.get('identified')) || 0;
+        const registrations = Number(fd.get('registrations')) || 0;
+        const confirmed = Number(fd.get('confirmed')) || 0;
+        const cancelled = Number(fd.get('cancelled')) || 0;
+        const brochure = Number(fd.get('brochure')) || 0;
+        const visitors = Number(fd.get('visitors')) || 0;
+
+        appState.campaignMeta[id] = {
+          id, name, channel: 'custom_bet', owner, status: 'Active',
+          form_abandoners: Math.max(0, identified - registrations), gate_denied_only: 0, gate_pending: 0
+        };
+        // Seed into current snapshot (and 0 into earlier snapshots so switching dates never breaks)
+        Object.keys(appState.snapshots).forEach(d => {
+          appState.snapshots[d][id] = d >= appState.selectedDate
+            ? [spend, identified * 25, identified * 2, identified, registrations, confirmed, cancelled, 0, visitors, brochure]
+            : [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+        });
+
+        appState.isModified = true;
+        e.target.reset();
+        closeModal('addCampaignModal');
+        renderAll();
+        persistState();
+        showToast(`Added campaign ${id} (${name}) — live across charts & AI`);
+      });
+
+      // New Task Form Submit
+      document.getElementById('newTaskForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        appState.tasks.unshift({
+          id: 'T-' + Math.floor(200 + Math.random() * 800),
+          title: String(fd.get('title')).trim(),
+          campaignId: String(fd.get('campaignId')),
+          owner: String(fd.get('owner')),
+          deadline: String(fd.get('deadline')),
+          priority: String(fd.get('priority')),
+          status: String(fd.get('status')),
+          impact: String(fd.get('impact')).trim(),
+          source: 'Manual'
+        });
+        appState.isModified = true;
+        e.target.reset();
+        closeModal('newTaskModal');
+        renderAll();
+        persistState();
+        showToast('New action item created');
+      });
+
+      // Chat Form Submit
+      const chatInput = document.getElementById('chatInput');
+      document.getElementById('chatForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const text = chatInput.value;
+        chatInput.value = '';
+        handleCopilotQuery(text);
+      });
+      chatInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          document.getElementById('chatForm').dispatchEvent(new Event('submit'));
+        }
+      });
+    }
+
+    /* =========================================================================
+       9. BOOTSTRAP APPLICATION
+       ========================================================================= */
+    window.addEventListener('DOMContentLoaded', () => {
+      bindEvents();
+      setCopilotOpen(window.innerWidth >= 1024);
+      renderAll();
+      initWelcomeChat();
+      initCloudPersistence();
+    });
+  </script>
+</body>
+</html>
